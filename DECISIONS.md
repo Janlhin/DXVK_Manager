@@ -135,8 +135,9 @@
   本环境无法可靠解析相对路径导入，写了会让页面直接加载失败（`Type ConfigPage
   unavailable`）——这是提交 `8aa3159` 引入的真实回归，靠新增的错误特征
   （`no such directory` / `unavailable`）才被门禁抓到，因未推送故未污染远端历史。
-- 决策：**CI 不装 PySide6**。组件级测试需要 200MB 下载与 Linux 系统库依赖，会让流水线
-  变脆；`qml_check.py` 进 CI，`qml_components.py` 只进本地 `verify.ps1`。
+- 决策：**`qml_check.py` 进 CI，`qml_components.py` 只进本地 `verify.ps1`**。（2026-12-12
+  修订：CI 后来改为安装 PySide6 与系统图形库，原「CI 不装 PySide6」已不成立；
+  `verify.sh` 至今未接入组件级加载这一步。）
 - 决策：**QML 拆分保持 `objectName` 与全部 `qsTr` 源串不变**。两者进入基线文件，
   拆分只是搬运，不翻译任何界面文字。
 - 决策：**桥接用 facade + 领域服务，QML 侧零改动**。`ui/bridge.py`（1306 行）拆为
