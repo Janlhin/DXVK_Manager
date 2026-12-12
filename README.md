@@ -168,8 +168,9 @@ GPLAsync 版本下载、按 Direct3D 版本决定 DLL 组合、`.bkp` 备份与�
     bash verify.sh
 
 `verify` 依次执行：`ruff`（零告警）、`pyright`（门禁为 0 errors）、`pytest tests`
-（全量核心套件；未安装 PySide6 时模型测试自动跳过）、`tests/test_conf_golden.py`
-（配置层逐字节金标准）。🤖 推送（或开 PR）后由 GitHub Actions
+（全量核心套件；未安装 PySide6 时模型测试自动跳过）、`tests/qml_check.py`（QML 结构与
+`qsTr` 词条基线）、`tests/i18n_fill.py --check`（英文词库与源码逐条一致）、
+`tests/test_conf_golden.py`（配置层逐字节金标准）。🤖 推送（或开 PR）后由 GitHub Actions
 （`.github/workflows/verify.yml`）权威判定：测试、`ruff`、`pyright`，以及 PR 提交信息的
 Conventional Commits 规范。🖼️ GUI 冒烟测试 `tests/qml_smoke.py` 需要显示环境，
 不在无显示 CI 的必过门禁内，改动界面后请在本机手动运行。📎 第三方来源登记见
