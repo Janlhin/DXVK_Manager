@@ -9,8 +9,8 @@
 
 | 来源 URL | 许可 | 用途 | 引入方式 | SHA256 / 版本 |
 | --- | --- | --- | --- | --- |
-| https://pypi.org/project/PySide6/ | LGPL-3.0 | Qt6 GUI（QML 界面层 `dxvk_toolkit/ui/`） | 运行时 `pip install PySide6>=6.4` | **6.12.0**（开发环境实测；见复现脚本） |
-| https://pypi.org/project/Pillow/ | HPND | 封面图缩放/格式转换（`dxvk_toolkit/covers.py`） | 运行时 `pip install Pillow>=9.0` | **12.3.0**（开发环境实测；见复现脚本） |
+| https://pypi.org/project/PySide6/ | LGPL-3.0 | Qt6 GUI（QML 界面层 `dxvk_toolkit/ui/`） | 运行时 `pip install PySide6>=6.12.0` | **6.12.1**（开发环境实测，2026-12-12；见复现脚本） |
+| https://pypi.org/project/Pillow/ | HPND | 封面图缩放/格式转换（`dxvk_toolkit/covers.py`） | 运行时 `pip install Pillow>=13.0.0` | **13.0.0**（开发环境实测，2026-12-12；见复现脚本） |
 | https://github.com/doitsujin/dxvk/blob/master/dxvk.conf | zlib | 内置参考配置 `assets/dxvk.conf`（配置生成器的唯一数据源） | 原文打包进仓库 `assets/` | SHA256 `60edaec2…fcd6759ad`（30,673 B，2026-10-20 核对） |
 | https://github.com/doitsujin/dxvk | — | `assets/dxvk.conf.zh.json`（中文选项说明覆盖层，基于上游注释翻译） | 仓库内生成 | SHA256 `d57091d1…c64555be14`（16,221 B，2026-10-20 核对） |
 | https://github.com/artmakh/dxvk-version-mananger | MIT | 功能灵感来源（Electron 版，本项目未复制其代码，仅重实现行为） | 外部参考，不在本仓库 | —（见 `../node-app/`，未入库） |
@@ -23,15 +23,18 @@ python -m pip show PySide6 Pillow 2>/dev/null | grep -E "^(Name|Version):"
 sha256sum assets/dxvk.conf assets/dxvk.conf.zh.json
 ```
 
-实测输出（版本 2026-10-09，资源哈希 2026-10-20）：
+实测输出（版本 2026-12-12，资源哈希 2026-10-20）：
 ```
 Name: PySide6
-Version: 6.12.0
+Version: 6.12.1
 Name: pillow
-Version: 12.3.0
+Version: 13.0.0
 60edaec21f8e164b1cad1568d4517442cce70c2c9ebef5465155289fcd6759ad  assets/dxvk.conf
 d57091d1ca2dc16ee2222385c950c954394901738ac0fea1e67607c64555be14  assets/dxvk.conf.zh.json
 ```
+
+> 哈希与字节数按仓库内的 LF 原样计算。Windows 工作区若开了 `core.autocrlf`，检出的是 CRLF，
+> 直接对工作区文件取哈希会得到不同的值；复核时请对 `git cat-file -p HEAD:<路径>` 的输出取哈希。
 
 ## 已登记
 
