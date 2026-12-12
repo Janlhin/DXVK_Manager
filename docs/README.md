@@ -19,3 +19,6 @@
 | TAKEOVER.md | 接手报告（阶段 0–2 只读盘点与差距评估） | [../TAKEOVER.md](../TAKEOVER.md) |
 | MANIFEST.md | 第三方源码 / 二进制 / 运行时来源登记 | [../MANIFEST.md](../MANIFEST.md) |
 | THIRD_PARTY_NOTICES.md | 第三方组件与致谢、许可边界 | [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
+| CHANGELOG.md | 用户可见变更记录（Keep a Changelog 格式） | [../CHANGELOG.md](../CHANGELOG.md) |
+| CONTRIBUTING.md | 贡献流程、验收入口与提交约定 | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
+| SECURITY.md | 安全政策与漏洞报告方式 | [../SECURITY.md](../SECURITY.md) |
