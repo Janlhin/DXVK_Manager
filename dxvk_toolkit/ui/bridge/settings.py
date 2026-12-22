@@ -178,7 +178,7 @@ class SettingsService(BridgeService):
 
     def notices_text(self) -> str:
         """Full text of THIRD_PARTY_NOTICES.md for the in-app viewer."""
-        path = bundle_dir() / "THIRD_PARTY_NOTICES.md"
+        path = bundle_dir() / "docs" / "THIRD_PARTY_NOTICES.md"
         try:
             return path.read_text(encoding="utf-8", errors="replace")
         except OSError:

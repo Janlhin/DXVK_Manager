@@ -208,3 +208,16 @@
   而英文界面暴露了 `wrap_comment` 的一个真实缺陷 —— 词元正则不匹配空白，
   词元被直接拼接，英文句子变成 `SetsenabledHUDelements`，中文说明里的
   `relaxed fifo` 也变成 `relaxedfifo`。已单独修复并重建金标准。
+
+== 2026-12-22 根目录分组整理
+
+- 决策：**根目录仅保留 `README.md`、`LICENSE`、`main.py` 与代码/资源目录**；
+  九份工程文档归 `docs/`，开发配置归 `config/`，启动与校验脚本归 `scripts/`，
+  PyInstaller spec 与冻结入口归 `packaging/`，双击 `.pyw` 启动器归 `launchers/`。
+- 理由：根目录原有 34 项，文档、脚本、配置、打包入口混放，新人难以区分入口与辅助文件；
+  按职责分组后根目录降至 9 项，且每组可独立定位。
+- 决策：**历史审计快照不改写路径**。`docs/audit/2026-10-20-audit.md` 按当时布局记录，
+  在 `docs/README.md` 加注说明即可，避免把历史记录改成假现状。
+- 代价：所有相对路径（CI、verify、启动脚本、spec、README、文档索引）必须同步更新；
+  工具自动发现的配置（`pyproject.toml`、`pyrightconfig.json`、`package.json`）需显式传路径，
+  并在配置文件内把相对路径改为指向仓库根。

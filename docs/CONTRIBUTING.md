@@ -1,7 +1,7 @@
 # 贡献指南
 
 DXVK Version Manager（Python 版）是 Windows 桌面工具：核心层与 CLI 纯标准库，图形界面用
-PySide6，封面用 Pillow。工程约束见 [AGENTS.md](AGENTS.md)。
+PySide6，封面用 Pillow。工程约束见 [AGENTS.md](AGENTS.md)（位于 `docs/`）。
 
 ## 环境准备
 
@@ -43,9 +43,9 @@ GUI 冒烟测试 `tests/qml_smoke.py` 需要显示环境，不在无显示 CI �
 
 - `dxvk_toolkit/` — 核心层（confkit 配置核心、standalone 独立配置器、ui 界面与 bridge）。
 - `tests/` — pytest 套件、金标准与基线数据。
-- `docs/` — 审计与设计资料，索引见 [docs/README.md](docs/README.md)。
+- `docs/` — 工程文档、审计与设计资料，索引见 [docs/README.md](README.md)。
 - 第三方来源登记见 [MANIFEST.md](MANIFEST.md)；致谢与许可边界见
-  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)（均为 `docs/` 内文件）。
 
 ## 提交规范
 

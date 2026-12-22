@@ -1,6 +1,6 @@
 # 🎮 DXVK Version Manager · Python edition
 
-一个**核心层纯标准库** 🐍 的 Windows 🪟 桌面工具（图形界面需 PySide6、封面需 Pillow，均已在 `MANIFEST.md` 登记）：
+一个**核心层纯标准库** 🐍 的 Windows 🪟 桌面工具（图形界面需 PySide6、封面需 Pillow，均已在 `docs/MANIFEST.md` 登记）：
 
 * 🔍 检测 Steam / Epic / GOG / Ubisoft / WeGame / 米哈游 游戏与手动添加的游戏目录
 * 📦 下载 / 管理官方 DXVK 与 DXVK-GPLAsync 版本
@@ -10,13 +10,13 @@
 ✅ 本项目为独立实现，未复制任何第三方代码；功能设计上参考了
 [artmakh/dxvk-version-mananger](https://github.com/artmakh/dxvk-version-mananger)（Electron，MIT）
 与 [CamoMano/DXVK-Configurator](https://github.com/CamoMano/DXVK-Configurator)（GPL-3.0）
-所演示的行为。致谢与许可边界详见「许可证与致谢」与 `THIRD_PARTY_NOTICES.md`。
+所演示的行为。致谢与许可边界详见「许可证与致谢」与 `docs/THIRD_PARTY_NOTICES.md`。
 
 ---
 
 ## 🚀 快速开始
 
-🐍 需要 Python 3.11+（于 Python 3.13 验证）。核心层与命令行**零第三方依赖**；图形界面需 `pip install PySide6 Pillow`（见 `MANIFEST.md`）。
+🐍 需要 Python 3.11+（于 Python 3.13 验证）。核心层与命令行**零第三方依赖**；图形界面需 `pip install PySide6 Pillow`（见 `docs/MANIFEST.md`）。
 
     :: 一键启动：自动挑选可用解释器，必要时创建 .venv 并安装依赖
     .\启动.ps1
@@ -157,7 +157,7 @@ GPLAsync 版本下载、按 Direct3D 版本决定 DLL 组合、`.bkp` 备份与�
 
 ## 🧪 开发 / 校验
 
-本项目的工程约束见 `AGENTS.md`。本地与 CI 共用唯一验收入口 `verify`：
+本项目的工程约束见 `docs/AGENTS.md`。本地与 CI 共用唯一验收入口 `verify`：
 
     # Windows（脚本会在 .venv / py -3 / python 之间挑一个可用解释器）
     python -m pip install -r requirements-dev.txt
@@ -174,9 +174,9 @@ GPLAsync 版本下载、按 Direct3D 版本决定 DLL 组合、`.bkp` 备份与�
 （`.github/workflows/verify.yml`）权威判定：测试、`ruff`、`pyright`，以及 PR 提交信息的
 Conventional Commits 规范。🖼️ GUI 冒烟测试 `tests/qml_smoke.py` 需要显示环境，
 不在无显示 CI 的必过门禁内，改动界面后请在本机手动运行。📎 第三方来源登记见
-`MANIFEST.md`；AI 协作约束见 `AGENTS.md`；决策与待裁决项见
-`DECISIONS.md` / `TAKEOVER.md` / `TASKS.md`；最近一次代码与架构审计见
-`docs/audit/2026-10-20-audit.md`。
+`docs/MANIFEST.md`；AI 协作约束见 `docs/AGENTS.md`；决策与待裁决项见
+`docs/DECISIONS.md` / `docs/TAKEOVER.md` / `docs/TASKS.md`；最近一次代码与架构审计见
+`docs/audit/2026-10-20-audit.md`；文档总索引见 `docs/README.md`。
 
 ## 📜 许可证与致谢
 
@@ -185,4 +185,4 @@ Conventional Commits 规范。🖼️ GUI 冒烟测试 `tests/qml_smoke.py` 需�
   为该项目的配置参考文件原文
 * 🎮 DXVK © doitsujin 及贡献者；DXVK-gplasync 由 Ph42oN 维护；两者均由本工具下载安装，授权不变
 * 🙏 功能灵感来自 artmakh/dxvk-version-mananger（MIT）与 CamoMano/DXVK-Configurator（GPL-3.0）：
-  本项目未复制它们的源代码，仅重实现了其行为。详见 `THIRD_PARTY_NOTICES.md`
+  本项目未复制它们的源代码，仅重实现了其行为。详见 `docs/THIRD_PARTY_NOTICES.md`
