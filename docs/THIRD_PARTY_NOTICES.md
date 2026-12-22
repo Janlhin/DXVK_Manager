@@ -1,10 +1,10 @@
 # 第三方组件与致谢
 
-本程序（GPL-3.0）在实现与数据上依赖或参考了以下项目。
+本程序（GPL-3.0）在实现与数据上依赖或参考了以下项目。运行期库的具体 wheel、SHA256 与许可结论见根目录 [MANIFEST.md](../MANIFEST.md)。
 
 ## 1. DXVK — 内置配置参考文件
 
-* 项目：https://github.com/doitsujin/dxvk
+* 项目：<https://github.com/doitsujin/dxvk>
 * 许可证：zlib
 * 使用方式：`assets/dxvk.conf` 是该仓库 `dxvk.conf` 的原文副本。
   配置生成器的全部选项、说明、类型判断与默认值都从这个文件解析而来，
@@ -16,22 +16,22 @@ zlib 许可证要求：本软件按「原样」提供，不附带任何明示或
 
 ## 2. DXVK-gplasync — 可下载的版本来源
 
-* 项目：https://gitlab.com/Ph42oN/dxvk-gplasync
+* 项目：<https://gitlab.com/Ph42oN/dxvk-gplasync>
 * 使用方式：仅通过网络列出版本并下载官方发布的压缩包，不包含其代码。
   相关权利与许可以该项目自身为准。
 
 ## 3. artmakh/dxvk-version-mananger — 功能蓝本（MIT）
 
-* 项目：https://github.com/artmakh/dxvk-version-mananger
+* 项目：<https://github.com/artmakh/dxvk-version-mananger>
 * 许可证：MIT
 * 使用方式：本项目为独立实现，**没有复制其源代码**：
   JavaScript 源码仅被阅读以确定行为（Steam 库解析、版本来源、
   `<dll>.bkp` 备份/还原策略、按 Direct3D 版本选择 DLL 的规则），
-  再用 Python 独立实现，并在此基础上修正了若干限制（见 README 的「与原版的差异」）。
+  再用 Python 独立实现，并在此基础上修正了若干限制（见根目录 [README.md](../README.md) 的差异说明）。
 
 ## 4. CamoMano/DXVK-Configurator — 功能蓝本（GPL-3.0）
 
-* 项目：https://github.com/CamoMano/DXVK-Configurator
+* 项目：<https://github.com/CamoMano/DXVK-Configurator>
 * 许可证：GPL-3.0
 * 使用方式：本项目实现了它所演示的能力（从 dxvk.conf 解析选项、
   生成 dxvk.conf），但**没有复制其任何代码**：被解析的数据文件 `dxvk.conf`
@@ -39,7 +39,7 @@ zlib 许可证要求：本软件按「原样」提供，不附带任何明示或
   解析与生成的行为属于不受版权保护的功能与算法，且本实现以另一种语言、
   另一种结构重新编写（解析器、类型系统、分组与导出均在
   `dxvk_toolkit/confspec.py` 与 `confbuild.py` 中独立完成）。
-* 备注：本程序自身自 2026-10-15 起以 GPL-3.0 分发（见 `LICENSE`）。
+* 备注：本程序自身自 2026-10-15 起以 GPL-3.0 分发（见根目录 `LICENSE`）。
 
 ## 5. 运行期访问的第三方服务
 
