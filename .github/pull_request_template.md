@@ -5,8 +5,8 @@
 ## 验证命令与证据
 
 <!-- 本地跑过的检查命令与结果，例如：
-python -m pip install -r requirements-dev.txt
-.\verify.ps1   （或 bash verify.sh）
+python -m pip install -r config/requirements-dev.txt
+.\scripts\verify.ps1   （或 bash scripts/verify.sh）
 python -m pytest tests -q
 未安装 PySide6 导致的跳过请如实标注。 -->
 

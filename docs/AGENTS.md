@@ -38,7 +38,7 @@
 
 == 校验后即提交，禁止绕过
 
-- 改动完成 → 运行 `.\verify.ps1`（或 `bash verify.sh`）→ 通过 → 立即提交。
+- 改动完成 → 运行 `.\scripts\verify.ps1`（或 `bash scripts/verify.sh`）→ 通过 → 立即提交。
 - 禁止以「环境/网络问题」为由绕过校验；未通过不得声称「已完成」。
 - 本仓库无 `--no-verify` 等价物；提交门禁由 CI（`.github/workflows/verify.yml`）权威判定。
 
@@ -69,7 +69,7 @@
 | 界面回归 | 手动 | qml_smoke（需显示） | ✔ | 无显示环境时转待裁决
 | QML 结构回归 | ✔（qml_check.py） | ✔ | ✔ | 纯标准库，进 CI：import 可解析、id 唯一、`qsTr` 词条与 `objectName` 基线。拆分 QML 后不得增删界面文字与对象名
 | 英文词库漂移 | ✔（i18n_fill.py --check） | ✔ | ✔ | 纯标准库，进 CI：词库须与源码逐条一致。Qt 以 QML **文件名**为翻译 context，拆分即改名——拆分后必须重跑 `python tests/i18n_fill.py` 重建 `app_en.ts`，再用 `pyside6-lrelease` 编译 `app_en.qm`；`qml_check.py` 另设 context 门禁（每个 `qsTr` 必须存在于同名 context 下） |
-| QML 组件加载 | ✔（qml_components.py） | ✘ | ✔ | 组件级离屏逐个加载 22 个组件（主应用 20 + 独立配置器 2）。CI 已装 PySide6 与系统图形库，但 `verify.sh` 未接入本步骤，故实际只在本地 `verify.ps1` 运行
+| QML 组件加载 | ✔（qml_components.py） | ✘ | ✔ | 组件级离屏逐个加载 22 个组件（主应用 20 + 独立配置器 2）。CI 已装 PySide6 与系统图形库，但 `scripts/verify.sh` 未接入本步骤，故实际只在本地 `scripts/verify.ps1` 运行
 | 桥接契约 | ✔（test_bridge_contract.py） | ✔ | ✔ | 54 个槽 + 15 个信号的名称与参数个数；拆分 bridge 后 QML 侧零改动的硬约束
 | 独立配置器 | ✔（test_standalone.py） | ✔ | ✔ | 23 个槽 + 4 个信号的契约、与主应用的设置/预设隔离、文件往返、语言切换（界面 + 选项说明一起切，勾选保留）。组件级加载另在 qml_components.py 中以独立桥接跑第二棵 QML 树 |
 |===

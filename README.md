@@ -160,12 +160,12 @@ GPLAsync 版本下载、按 Direct3D 版本决定 DLL 组合、`.bkp` 备份与�
 本项目的工程约束见 `docs/AGENTS.md`。本地与 CI 共用唯一验收入口 `verify`：
 
     # Windows（脚本会在 .venv / py -3 / python 之间挑一个可用解释器）
-    python -m pip install -r requirements-dev.txt
-    .\verify.ps1
+    python -m pip install -r config/requirements-dev.txt
+    .\scripts\verify.ps1
 
     # Linux / CI
-    python -m pip install -r requirements-dev.txt
-    bash verify.sh
+    python -m pip install -r config/requirements-dev.txt
+    bash scripts/verify.sh
 
 `verify` 依次执行：`ruff`（零告警）、`pyright`（门禁为 0 errors）、`pytest tests`
 （全量核心套件；未安装 PySide6 时模型测试自动跳过）、`tests/qml_check.py`（QML 结构与

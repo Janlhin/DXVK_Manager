@@ -8,9 +8,13 @@
 #     ruff/pyright 失败时仍以 0 退出，本地门禁形同虚设。
 $ErrorActionPreference = 'Stop'
 
+# 工具配置集中在 config/，但工作目录与 .venv 仍在仓库根目录。
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $RepoRoot
+
 $PyExe = 'python'
 $PyArgs = @()
-$venvPython = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
+$venvPython = Join-Path $RepoRoot '.venv\Scripts\python.exe'
 if (Test-Path -LiteralPath $venvPython) {
     $PyExe = $venvPython
 } else {
@@ -33,17 +37,17 @@ function Assert-Step([string]$Label) {
 }
 
 Write-Host '== ruff: 静态检查（零警告）=='
-& $PyExe @PyArgs -m ruff check .
+& $PyExe @PyArgs -m ruff check . --config config/pyproject.toml
 Assert-Step 'ruff'
 
 Write-Host '== pyright: 类型检查（basic 模式，门禁为 0 errors）=='
 # 不加 --warnings：该旗标语义是「有 warning 即 exit 1」，而 Linux runner 未装
 # PySide6/PIL 必产生 import warning，导致 CI 恒红（2026-10-14 修复）。
-& $PyExe @PyArgs -m pyright
+& $PyExe @PyArgs -m pyright -p config/pyrightconfig.json
 Assert-Step 'pyright'
 
 Write-Host '== pytest: 全量核心套件（无 PySide6 时模型测试自动跳过）=='
-& $PyExe @PyArgs -m pytest tests -q
+& $PyExe @PyArgs -m pytest tests -q -c config/pyproject.toml
 Assert-Step 'pytest'
 
 Write-Host '== qml: 静态结构与词条基线（纯标准库）=='
