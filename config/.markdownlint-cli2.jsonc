@@ -1,0 +1,24 @@
+{
+  // 中文文档与宽表格不按 80 列硬折行；其余规则全部保留。
+  "config": {
+    "MD013": false
+  },
+  "overrides": [
+    {
+      "filter": ["docs/audit/**/*.md"],
+      "config": {
+        // 历史审计快照按当时口径保留，仅豁免其旧排版。
+        "MD036": false,
+        "MD040": false
+      },
+      "combine": "merge"
+    },
+    {
+      "filter": [".github/pull_request_template.md"],
+      "config": {
+        "MD041": false
+      },
+      "combine": "merge"
+    }
+  ]
+}

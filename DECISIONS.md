@@ -1,24 +1,21 @@
-= DECISIONS.md — 决策日志
+# DECISIONS.md — 决策日志
 
-追加式记录：被采纳的方案、被否决的替代方案、理由。旧方案归档于此，不留在主文档。
+追加式记录：被采纳的方案、被否决的替代方案与理由、影响范围与复审条件。旧方案归档于此，不留在主文档。
 
 == 2026-10-09 仓库结构与接手基线
 
-- 决策：以 `python-app/dxvk-version-manager-py` 现有仓库为唯一真相源（HEAD `e37991b`，远端 `github.com/Janlhin/DXVK_Manager` 私有）。
-  `node-app`（Electron/MIT 克隆）与 `web-configurator`（GPL-3.0 克隆）维持「外部参考克隆」，不入库
-  （与既有 `PLAN.md §30` 一致，避免 MIT+GPL-3.0 同库许可冲突）。
-- 被否决的替代方案：把 `dxvk-manager` 整体建为 monorepo 纳入全部三应用——许可混用复杂度高，且
-  node-app/web-configurator 本就是第三方克隆，无必要纳入版本控制。
+- 决策：以现有 Python 工程仓库为唯一真相源（HEAD `e37991b`，远端 `github.com/Janlhin/DXVK_Manager` 私有）。
+  另两个第三方参考克隆（Electron/MIT 与 GPL-3.0 网页配置器）维持外部参考、不入库，避免 MIT 与 GPL-3.0 同库许可冲突。
+- 被否决的替代方案：把三个应用整体建成单一仓库纳入版本控制——许可混用复杂度高，且另两个仓库本就是第三方克隆，无必要纳入版本控制。
 - 理由：最小化许可风险，复用已推送的私有仓库与 GitHub 远端。
-- 已知限制：工作区上层存在 `C:/Users/Janlhin/.git`（HOME 仓库，0 tracked 文件），会遮蔽本仓库；
-  所有 git 操作须用 `git -C python-app/dxvk-version-manager-py` 显式指向，避免误改 HOME 仓库。
+- 已知限制：当时工作区上层存在 `C:/Users/Janlhin/.git`（HOME 仓库，0 tracked 文件），会遮蔽本仓库；
+  所有 git 操作须显式指向本工程目录，避免误改 HOME 仓库。当前仓库已按根目录白名单收口，无此遮蔽问题。
 
 == 2026-10-09 接手期 UI backlog 全部保留为待裁决
 
-- 决策：以下文档中标记为「待你定 / 仅记录」的 UI 项**不猜测实现**，全部转入 `TASKS.md` 待裁决队列：
-  §22 封面圆角(B)、§24 列表右侧太空、§25 配置页卡片、§27 列头回归、§29 注释开关入配置页、
-  §33 配置页信息模型重构、§26 两个写入规范、§28 英文版 i18n。
-- 理由：歧义处理协议——多方案/不可逆/与既有约定冲突时禁止猜测推进。
+- 决策：以下文档中标记为「待你定 / 仅记录」的界面项**不猜测实现**，全部转入 `TASKS.md` 待裁决队列：
+  封面圆角方案、列表右侧空白、配置页卡片、列头回归、注释开关入配置页、配置页信息模型重构、两个写入规范、英文版界面文案。
+- 理由：按本项目约定，多方案、不可逆或既有约定冲突时禁止猜测推进。
 
 == 2026-09-14 封面圆角方案选 B（缓存切片）
 
@@ -28,8 +25,8 @@
   （正圆 `*-round.png`），纯 Pillow、无 GPU；`models.py` 暴露 `coverCardUrl`/`coverRoundUrl`，
   保留 `coverUrl`（原图给详情弹窗）；`bridge.py` 取封面时生成两种变体并以 `coverReady(key,card,round)`
   下发；`GameCard.qml` 绑 `coverCardUrl`、`GamesPage.qml` 列表头像绑 `coverRoundUrl`。
-- 状态：**已实现，待 Windows 真机渲染验证**（沙箱无 PySide6/Pillow，无法跑 GUI）。
-- 仍待裁决（§22.5 #2）：详情弹窗大封面是否也圆角——本次保持原图不动，留待你定。
+- 状态：**已实现，待 Windows 真机渲染验证**（当时沙箱无 PySide6/Pillow，无法跑 GUI）。
+- 仍待裁决：详情弹窗大封面是否也圆角——本次保持原图不动，留待用户裁决。
 
 == 2026-10-09 推进循环第一批裁决
 
@@ -37,21 +34,21 @@
 - D2 T11 列表右侧太空：用户选择**方案 A**（名称列 + 元数据列，三列填满行宽）。
   被否决方案 B（整行限宽 1100，右侧仍有空白）。
 - D3 T13 配置页信息模型重构：用户选择**现在就做**。
-  按场景分组 + 作用域选择 + 已改清单（§33），约 733 行 ConfigPage.qml 重写。
+  按场景分组 + 作用域选择 + 已改清单，约 733 行 ConfigPage.qml 重写。
 - D4 T16 作者身份改写：用户选择**现在改写**。git filter-repo 批量改写，需先备份。
   不可逆操作，用户已知情并同意。
 
 == 2026-10-14 推进循环第二批裁决
 
-- D5 T12 列头排序：用户指令直接推进，按 §27 既定方案（资源管理器式列头）实现；
+- D5 T12 列头排序：用户指令直接推进，按既定方案（资源管理器式列头）实现；
   列头点击复用 models.py 既有 `set_sort` 列头语义，DXVK 列与状态徽标对齐。
-- D6 T14 注释开关：按 §29 既定组合——候选 A（预览栏就地开关）+ 方案 ①
+- D6 T14 注释开关：按既定组合——候选 A（预览栏就地开关）+ 方案 ①
   （与设置页共用 `conf_comments` 同一键），未采用独立设置键。
 - D7 T15 英文版 i18n：用户选择**全量落地（路线 A：qsTr/lupdate/lrelease）**，
   否决字典/运行时替换路线。预设名（性能优先/兼容优先/纯净）为逻辑键保持中文不译；
   选项说明语言独立于界面语言（confkit `_en` 字段）；语言切换重启生效。
 - D8 T17 node-app / web-configurator：明确排除出仓库（详见 TASKS.md T17 行），
-  许可隔离依 §30，正本在 C 盘源目录。
+  许可隔离按「外部参考不入库」决策执行，正本在 C 盘源目录。
 - D9 伞形库远端：用户选择 `Janlhin/DXVK_Manager-workspace` · **私有**；
   py 工程远端维持 `Janlhin/DXVK_Manager`（私有）不变，两库各自独立推送。
 
@@ -59,7 +56,7 @@
 
 - 决策：核心层（3030 行）与 UI 解耦，保持 PySide6/Qt 前端，换架构（WebView2/Qt 重写）暂缓。
 
-== 2026-10-15 配置页提示排版与文档角标（§34 / T21）
+== 2026-10-15 配置页提示排版与文档角标（T21）
 
 - 现状：`OptionGroup.tooltip()` 全文经 DarkTip 以单段纯文本显示——中文说明、示例、
   DXVK 英文原文糊成一段，无分区、不滚动、高度不封顶，Reflex 类长原文直接溢出屏幕。
@@ -75,12 +72,12 @@
 
 - 决策：本项目代码许可由 MIT 变更为 **GPL-3.0**（GNU General Public License v3.0）：
   `LICENSE` 全文替换为 GNU 官方 GPLv3 文本；`README.md`「许可证与致谢」与
-  `THIRD_PARTY_NOTICES.md`（首句、§4 结语）同步更新；版权行 © 2026 DXVK Version Manager
+  `docs/THIRD_PARTY_NOTICES.md`（首句与结语）同步更新；版权行 © 2026 DXVK Version Manager
   （Python edition）贡献者随 README 保留。
 - 被否决的替代方案：沿用 MIT——与「项目 License 是 GPL 3.0」的明确定位不符。
 - 理由与影响：① 版权人自主的单向兼容变更，无第三方障碍（PySide6/Pillow 为运行时依赖、
-  不并入源码；`assets/dxvk.conf` 为 zlib，可并入 GPL 项目）；② 与 §30「外部参考克隆
-  不入库、不复制代码」的隔离决策不冲突；③ GitHub licensee 识别将由 MIT 自动更新为
+  不并入源码；`assets/dxvk.conf` 为 zlib，可并入 GPL 项目）；② 与「外部参考克隆不入库、
+  不复制代码」的隔离决策不冲突；③ GitHub licensee 识别将由 MIT 自动更新为
   GPL-3.0；④ v1.0.0 Release 说明补充「许可证」章节。
 
 == 2026-10-20 代码与架构审计
@@ -101,7 +98,7 @@
   pytest 收集为 0 个用例，实际从未进入门禁）。CI 无 PySide6 时模型测试自动跳过。
 - 决策：**文档据实修正，不保留「曾经的实现」叙述**。README 的页面结构 / 数据目录 /
   检测顺序、`MANIFEST.md` 的资源哈希、`TASKS.md` 的 T13/T35 状态按当前代码改写；
-  `TAKEOVER.md` 作为 2026-10-09 的接手快照保持原样，不再当作现状说明。
+  `docs/TAKEOVER.md` 作为 2026-10-09 的接手快照保持原样，不再当作现状说明。
 - 决策：**死代码与拆分不在本次擅动**。审计列出的无引用符号转入 `TASKS.md` T36，
   `bridge` / `steam` / `ConfigPage.qml` 的拆分转入 T37，两者均按 `AGENTS.md`
   的删除分级与「待裁决」流程等待拍板，避免一次提交混入重构与行为变更。
@@ -137,7 +134,7 @@
   （`no such directory` / `unavailable`）才被门禁抓到，因未推送故未污染远端历史。
 - 决策：**`qml_check.py` 进 CI，`qml_components.py` 只进本地 `verify.ps1`**。（2026-12-12
   修订：CI 后来改为安装 PySide6 与系统图形库，原「CI 不装 PySide6」已不成立；
-  `verify.sh` 至今未接入组件级加载这一步。）
+  2026-12-22 唯一验收入口收敛为 `./scripts/verify.ps1`，组件级加载继续由本地入口执行。）
 - 决策：**QML 拆分保持 `objectName` 与全部 `qsTr` 源串不变**。两者进入基线文件，
   拆分只是搬运，不翻译任何界面文字。
 - 决策：**桥接用 facade + 领域服务，QML 侧零改动**。`ui/bridge.py`（1306 行）拆为
@@ -163,7 +160,7 @@
   `ConfigOptionList` / `ConfigPreviewPane` / `ConfigPresetDialog`）全部**原样复用**，
   只给它们加了参数（`showTarget` / `showImport` / `emptyText` / `descriptionText` /
   `builtInNoteText` / `mode` / `writeEnabled`）来适配两种语义。
-- 决策：**共享组件靠「QML 文件名决定翻译 context」这一条实现一份词库服务两个程序**。
+- 决策：**共享组件靠「QML 文件名决定翻译 context」这一机制实现一份词库服务两个程序**。
   Qt 的 `qsTr()` 翻译上下文是调用所在的 `.qml` 文件名，与哪个应用加载它无关，
   因此一份 `app_en.qm` 同时覆盖主应用与独立配置器。`tests/i18n_fill.py` 改为
   扫描两棵 QML 树，`tests/qml_check.py` 相应拆成 app / standalone 两份基线。
@@ -208,3 +205,14 @@
   而英文界面暴露了 `wrap_comment` 的一个真实缺陷 —— 词元正则不匹配空白，
   词元被直接拼接，英文句子变成 `SetsenabledHUDelements`，中文说明里的
   `relaxed fifo` 也变成 `relaxedfifo`。已单独修复并重建金标准。
+
+== D-2026-12-22-01 根目录收口与文档去外部化
+
+- 编号：D-2026-12-22-01
+- 日期：2026-12-22
+- 决策：根目录保留五份工程文档（`README.md`、`AGENTS.md`、`DECISIONS.md`、`TASKS.md`、`MANIFEST.md`）、`LICENSE`、`CHANGELOG.md`、`package.json`、`package-lock.json`、`.npmrc`、`.gitignore`、`.github/`、`.python-version`，以及本项目已获批准的代码与资源入口：`main.py`、`assets/`、`docs/`、`dxvk_toolkit/`、`tests/`、`config/`、`scripts/`、`launchers/`、`packaging/`；将 `CONTRIBUTING.md`、`SECURITY.md`、`TAKEOVER.md`、`THIRD_PARTY_NOTICES.md` 移入 `docs/`，把工具配置、脚本、窗口入口与打包描述分别归入 `config/`、`scripts/`、`launchers/`、`packaging/`，验收入口收敛为 `./scripts/verify.ps1`。
+- 背景：根目录同时堆积代码入口、工具配置、脚本、打包描述与四类辅助文档，新加入者难以判断哪些是权威规则、哪些是执行入口；同时若干文档引用了外部规范的名称、编号、章节标题与路径，使交付物偏离「只写行为与验收条件」的要求。
+- 被采纳方案：按职责分目录收口，根目录只保留约定白名单项；`AGENTS.md` 位于根目录并作为唯一规则载体；所有交付物改写为行为与验收条件表述，并把相对链接同步到新路径；历史审计快照 `docs/audit/2026-10-20-audit.md` 保持原样不改。
+- 被否决的替代方案与理由：把所有代码与资源塞进单一 `src/` 目录（并只保留一个代码入口）。理由：本项目已按职责形成配置核心 `confkit`、界面与桥接 `dxvk_toolkit/ui`、独立配置器 `dxvk_toolkit/standalone`、测试基线 `tests/`、脚本 `scripts/`、窗口入口 `launchers/`、打包描述 `packaging/` 等稳定边界，各自有独立的调用方、打包清单与门禁；强行合并进单一 `src/` 会牵动全部导入路径、PyInstaller 数据收集、脚本相对路径与测试基线，引入大范围回归风险，而收益仅是目录名更短，与当前验证能力不匹配。
+- 影响范围：根目录文件清单、README/AGENTS/DECISIONS/TASKS/MANIFEST/CHANGELOG 与 `docs/` 下四份迁移文档的链接与路径、`package.json` 的唯一 npm 转发入口、CI 与脚本对 `config/` 和 `scripts/` 的引用、打包描述对 `docs/THIRD_PARTY_NOTICES.md` 的数据收集。
+- 复审条件：当新增顶层目录或根目录入口需要突破白名单，或 `src/` 单一代码根方案有可自动验证的导入与打包回归护栏时重新评估；若任何交付物出现外部规范的名称、编号、章节标题或原文表述，须立即按 `AGENTS.md` 禁止事项清单修正。

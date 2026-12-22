@@ -5,9 +5,11 @@
 ## 验证命令与证据
 
 <!-- 本地跑过的检查命令与结果，例如：
-python -m pip install -r requirements-dev.txt
-.\verify.ps1   （或 bash verify.sh）
-python -m pytest tests -q
+python -m pip install -r config/requirements-dev.txt
+python -m ruff check . --config config/pyproject.toml
+python -m pyright -p config/pyrightconfig.json
+python -m pytest tests -q -c config/pyproject.toml
+./scripts/verify.ps1
 未安装 PySide6 导致的跳过请如实标注。 -->
 
 ## CI 结果

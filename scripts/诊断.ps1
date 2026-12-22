@@ -1,29 +1,30 @@
-﻿#Requires -Version 5.1
+#requires -Version 7.4
 <#
-    DXVK 启动诊断 —— 由 诊断.bat 移植
-    生成 诊断日志.txt 并回显结果。
+    DXVK 启动诊断：生成仓库根的 诊断日志.txt 并回显结果。
 
     用法：
-      pwsh -NoProfile -ExecutionPolicy Bypass -File .\诊断.ps1
+      pwsh -NoLogo -NoProfile -File ./scripts/诊断.ps1
 #>
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
 
-$ErrorActionPreference = 'Continue'
-
-# ---------- 0. 环境：控制台与子进程统一 UTF-8 ----------
-try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
-try { $OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+# 输出统一为无 BOM 的 UTF-8。
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $env:PYTHONIOENCODING = 'utf-8'
-Set-Location -LiteralPath $PSScriptRoot
+
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $RepoRoot
 try { $Host.UI.RawUI.WindowTitle = 'DXVK 启动诊断' } catch { }
 
-$DiagLog = Join-Path $PSScriptRoot '诊断日志.txt'
+$DiagLog = Join-Path $RepoRoot '诊断日志.txt'
 
-# Python 统一表示为「可执行文件 + 版本前缀参数」，例如 py + -3.13
 function Test-Python {
     param([string]$Exe, [string[]]$Pre = @())
     if (-not (Get-Command $Exe -ErrorAction SilentlyContinue)) { return $false }
     $probe = @() + $Pre + @('-c', 'import sys')
-    & $Exe @probe 2>&1 | Out-Null
+    & $Exe @probe 2>$null
     return ($LASTEXITCODE -eq 0)
 }
 
@@ -33,11 +34,16 @@ function Invoke-Logged {
         [string[]]$ArgList = @(),
         [Parameter(Mandatory = $true)][string]$LogFile
     )
-    & $Exe @ArgList 2>&1 | Out-File -FilePath $LogFile -Encoding utf8
-    return $LASTEXITCODE
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & $Exe @ArgList 2>&1 | Out-File -FilePath $LogFile -Encoding utf8NoBOM
+        return $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previous
+    }
 }
 
-# ---------- 1. 选择真实可用的 Python（与原 BAT 一致：用系统 Python，不走 .venv）----------
 $PyExe = $null
 $PyPre = @()
 
@@ -49,10 +55,10 @@ $candidates = @(
     @{ Exe = 'python';  Pre = @() },
     @{ Exe = 'python3'; Pre = @() }
 )
-foreach ($c in $candidates) {
-    if (Test-Python -Exe $c.Exe -Pre $c.Pre) {
-        $PyExe = $c.Exe
-        $PyPre = @() + $c.Pre
+foreach ($candidate in $candidates) {
+    if (Test-Python -Exe $candidate.Exe -Pre $candidate.Pre) {
+        $PyExe = $candidate.Exe
+        $PyPre = @() + $candidate.Pre
         break
     }
 }
@@ -66,9 +72,8 @@ if (-not $PyExe) {
 $shown = if ($PyPre.Count) { "$PyExe $($PyPre -join ' ')" } else { $PyExe }
 Write-Host "使用 Python：$shown"
 
-# ---------- 2. 生成诊断日志 ----------
 Write-Host '正在生成诊断日志（如需联网安装会一并尝试）...'
-Invoke-Logged -Exe $PyExe -ArgList (@() + $PyPre + @('诊断.py')) -LogFile $DiagLog | Out-Null
+Invoke-Logged -Exe $PyExe -ArgList (@() + $PyPre + @('scripts/诊断.py')) -LogFile $DiagLog | Out-Null
 
 Write-Host ''
 Write-Host '===== 诊断结果 ====='
