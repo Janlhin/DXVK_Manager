@@ -16,7 +16,7 @@ def find_base_python() -> str | None:
     The old list hardcoded the author's profile paths, which are meaningless on
     any other machine (and leaked that path into a public repository).
     """
-    root = os.path.dirname(os.path.abspath(__file__))
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     candidates = [os.path.join(root, ".venv", "Scripts", "python.exe")]
     for c in candidates:
         if os.path.exists(c):
@@ -85,6 +85,8 @@ def pip_install(vpy: str) -> bool:
 
 
 def main() -> None:
+    # 脚本在 scripts/ 下，但 .venv 与 main.py 都以仓库根目录为基准。
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     line("=== 1. Python 环境 ===")
     line(f"exe : {sys.executable}")
     line(f"ver : {sys.version.split()[0]}")

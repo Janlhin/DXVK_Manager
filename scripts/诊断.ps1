@@ -4,7 +4,7 @@
     生成 诊断日志.txt 并回显结果。
 
     用法：
-      pwsh -NoProfile -ExecutionPolicy Bypass -File .\诊断.ps1
+      pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\诊断.ps1
 #>
 
 $ErrorActionPreference = 'Continue'
@@ -13,10 +13,11 @@ $ErrorActionPreference = 'Continue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 try { $OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $env:PYTHONIOENCODING = 'utf-8'
-Set-Location -LiteralPath $PSScriptRoot
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $RepoRoot
 try { $Host.UI.RawUI.WindowTitle = 'DXVK 启动诊断' } catch { }
 
-$DiagLog = Join-Path $PSScriptRoot '诊断日志.txt'
+$DiagLog = Join-Path $RepoRoot '诊断日志.txt'
 
 # Python 统一表示为「可执行文件 + 版本前缀参数」，例如 py + -3.13
 function Test-Python {
@@ -68,7 +69,7 @@ Write-Host "使用 Python：$shown"
 
 # ---------- 2. 生成诊断日志 ----------
 Write-Host '正在生成诊断日志（如需联网安装会一并尝试）...'
-Invoke-Logged -Exe $PyExe -ArgList (@() + $PyPre + @('诊断.py')) -LogFile $DiagLog | Out-Null
+Invoke-Logged -Exe $PyExe -ArgList (@() + $PyPre + @((Join-Path $PSScriptRoot '诊断.py'))) -LogFile $DiagLog | Out-Null
 
 Write-Host ''
 Write-Host '===== 诊断结果 ====='

@@ -5,7 +5,7 @@
       选 Python → 备 .venv → 装 PySide6/Pillow → 启动 main.py（日志落盘，出错不闪退）
 
     用法：
-      pwsh -NoProfile -ExecutionPolicy Bypass -File .\启动.ps1
+      pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\启动.ps1
 #>
 
 $ErrorActionPreference = 'Continue'
@@ -14,12 +14,13 @@ $ErrorActionPreference = 'Continue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 try { $OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $env:PYTHONIOENCODING = 'utf-8'
-Set-Location -LiteralPath $PSScriptRoot
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $RepoRoot
 try { $Host.UI.RawUI.WindowTitle = 'DXVK Version Manager (Python)' } catch { }
 
-$InstallLog = Join-Path $PSScriptRoot '安装日志.txt'
-$LaunchLog  = Join-Path $PSScriptRoot '启动日志.txt'
-$VenvPy     = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
+$InstallLog = Join-Path $RepoRoot '安装日志.txt'
+$LaunchLog  = Join-Path $RepoRoot '启动日志.txt'
+$VenvPy     = Join-Path $RepoRoot '.venv\Scripts\python.exe'
 
 # ---------- 小工具 ----------
 function Invoke-Logged {

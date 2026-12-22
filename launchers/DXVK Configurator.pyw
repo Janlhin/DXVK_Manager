@@ -1,8 +1,8 @@
 """Windowed launcher for the standalone dxvk.conf configurator.
 
 Double-click this file on Windows to start the configurator without a console
-window. The script folder is sys.path[0], so the package imports without any
-path surgery.
+window. The launcher lives in ``launchers/``, so the repository root is added
+to ``sys.path`` before importing the package.
 
 The file type is associated with the *system* Python launcher, which may not be
 the interpreter that has PySide6 installed. To stay self-contained we re-launch
@@ -19,7 +19,10 @@ import sys
 from pathlib import Path
 
 SELF = Path(__file__).resolve()
-VENV_PYW = SELF.parent / ".venv" / "Scripts" / "pythonw.exe"
+ROOT = SELF.parent.parent
+VENV_PYW = ROOT / ".venv" / "Scripts" / "pythonw.exe"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 def _using_venv_pythonw() -> bool:
@@ -49,7 +52,7 @@ if not _using_venv_pythonw():
         "找不到项目的 Python 虚拟环境（.venv）。\n\n"
         "请先在本仓库目录运行：\n"
         "  python -m venv .venv\n"
-        "  .venv\\Scripts\\pip install -r requirements.txt"
+        "  .venv\\Scripts\\pip install -r config/requirements.txt"
     )
     raise SystemExit(1)
 

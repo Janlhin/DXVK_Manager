@@ -6,29 +6,32 @@ QML components, but its own name, its own window and its own settings file.
 
 Run from the repo root::
 
-    venv_build/Scripts/pyinstaller.exe dxvk_configurator.spec
+    venv_build/Scripts/pyinstaller.exe packaging/dxvk_configurator.spec
 
 The frozen app resolves bundled data through ``sys._MEIPASS``:
   * ``assets``                    -> DXVK conf / i18n .qm
+  * ``docs``                      -> third-party notices for the in-app viewer
   * ``dxvk_toolkit/ui/qml``       -> the shared QML components
   * ``dxvk_toolkit/standalone/qml`` -> the configurator's own two files
 """
 
 import os
 
-ROOT = os.path.abspath(SPECPATH)
+ROOT = os.path.dirname(os.path.abspath(SPECPATH))
 ASSETS = os.path.join(ROOT, "assets")
+DOCS = os.path.join(ROOT, "docs")
 UI_QML = os.path.join(ROOT, "dxvk_toolkit", "ui", "qml")
 STANDALONE_QML = os.path.join(ROOT, "dxvk_toolkit", "standalone", "qml")
 
 block_cipher = None
 
 a = Analysis(
-    ["pyi_launch_configurator.py"],
+    [os.path.join(SPECPATH, "pyi_launch_configurator.py")],
     pathex=[ROOT],
     binaries=[],
     datas=[
         (ASSETS, "assets"),
+        (os.path.join(DOCS, "THIRD_PARTY_NOTICES.md"), "docs"),
         (UI_QML, "dxvk_toolkit/ui/qml"),
         (STANDALONE_QML, "dxvk_toolkit/standalone/qml"),
     ],

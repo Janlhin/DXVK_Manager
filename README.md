@@ -19,19 +19,31 @@
 🐍 需要 Python 3.11+（于 Python 3.13 验证）。核心层与命令行**零第三方依赖**；图形界面需 `pip install PySide6 Pillow`（见 `docs/MANIFEST.md`）。
 
     :: 一键启动：自动挑选可用解释器，必要时创建 .venv 并安装依赖
-    .\启动.ps1
+    .\scripts\启动.ps1
 
     :: 或者直接用 Python 启动
     python main.py
 
     :: 双击（无控制台窗口）
-    "DXVK Version Manager.pyw"
+    "launchers\DXVK Version Manager.pyw"
 
 > `py -3` 只在 Windows 的 Python 启动器注册过解释器时可用；若它报
-> “No suitable Python runtime found”，改用 `python` 或 `.\启动.ps1`。
+> “No suitable Python runtime found”，改用 `python` 或 `.\scripts\启动.ps1`。
 
 🔎 首次启动会自动扫描各平台游戏库，并在后台识别每款游戏的 Direct3D 版本与架构；
 识别结果会缓存到数据目录，之后启动是瞬时的 ⚡。
+
+## 📂 目录结构
+
+| 目录 / 文件 | 用途 |
+| --- | --- |
+| `README.md`、`LICENSE`、`main.py` | 根目录入口：说明、许可、命令行主程序 |
+| `dxvk_toolkit/`、`assets/`、`tests/` | 核心代码、内置参考资源、测试与基线 |
+| `config/` | 依赖清单、pytest/ruff/pyright 配置、commitlint |
+| `docs/` | 工程文档、决策与任务台账、审计快照（索引见 `docs/README.md`） |
+| `scripts/` | 启动、诊断与唯一验收入口 `verify` |
+| `launchers/` | Windows 双击 `.pyw` 启动器（需本机 Python 环境） |
+| `packaging/` | PyInstaller spec 与冻结入口，产出免安装单文件 exe |
 
 ## 🖥️ 界面
 
@@ -47,13 +59,13 @@
 配置生成器可以**单独发布**成一个软件 —— 只需要生成 `dxvk.conf` 的人不必装整个版本管理器。
 
     :: 双击（无控制台窗口）
-    "DXVK Configurator.pyw"
+    "launchers\DXVK Configurator.pyw"
 
     :: 或者用 Python 启动
     python -m dxvk_toolkit.standalone
 
     :: 打包成单独的 exe（PyInstaller）
-    venv_build/Scripts/pyinstaller.exe dxvk_configurator.spec
+    venv_build/Scripts/pyinstaller.exe packaging/dxvk_configurator.spec
 
 它与版本管理器**共用同一套代码**，不是复制品：
 
