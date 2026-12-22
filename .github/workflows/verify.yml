@@ -2,49 +2,28 @@ name: verify
 
 on: [push, pull_request]
 
+defaults:
+  run:
+    shell: pwsh
+
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
-        with: { python-version: "3.13" }
-      - name: 安装 PySide6/Qt 所需系统图形库（headless runner 缺 libEGL.so.1 等）
-        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libdbus-1-3
-      - run: python -m pip install -r requirements-dev.txt
-      - run: python -m pip install -r requirements.txt
-      - name: 导入冒烟：运行时依赖 PySide6 / Pillow 可导入且版本可读
+        with:
+          python-version-file: .python-version
+      - name: 安装图形界面所需的系统库
+        run: sudo apt-get update; sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libdbus-1-3
+      - run: python -m pip install -r config/requirements-dev.txt
+      - run: python -m pip install -r config/requirements.txt
+      - name: 导入冒烟：图形依赖可导入且版本可读
         run: python -c "import PIL, PySide6; from PIL import Image, ImageDraw; print('Pillow', PIL.__version__); print('PySide6', PySide6.__version__)"
-      - name: 断言 Pillow 版本满足 requirements.txt 下限（防装上旧版假绿）
-        shell: bash
-        run: |
-          python <<'PY'
-          import PIL
-          req = next(line.split('>=')[1].strip() for line in open('requirements.txt', encoding='utf-8') if line.startswith('Pillow'))
-          installed = tuple(int(p) for p in PIL.__version__.split('+')[0].split('.')[:3])
-          expected = tuple(int(p) for p in req.split('.')[:3])
-          assert installed >= expected, (PIL.__version__, req)
-          print('Pillow', PIL.__version__, 'satisfies Pillow>=' + req)
-          PY
-      - run: bash verify.sh
-
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with: { python-version: "3.13" }
-      - run: python -m pip install -r requirements-dev.txt
-      - run: python -m ruff check .
-
-  typecheck:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with: { python-version: "3.13" }
-      - run: python -m pip install -r requirements-dev.txt
-      - run: python -m pyright
+      - name: 校验依赖下限
+        run: python -c "import PIL; req = next(line.split('>=')[1].strip() for line in open('config/requirements.txt', encoding='utf-8') if line.startswith('Pillow')); installed = tuple(int(p) for p in PIL.__version__.split('+')[0].split('.')[:3]); expected = tuple(int(p) for p in req.split('.')[:3]); assert installed >= expected, (PIL.__version__, req); print('Pillow', PIL.__version__, 'satisfies Pillow>=' + req)"
+      - run: npm ci
+      - run: ./scripts/verify.ps1
 
   commitlint:
     if: github.event_name == 'pull_request'
@@ -55,4 +34,4 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm ci
-      - run: npx --no -- commitlint --from "${{ github.event.pull_request.base.sha }}" --to HEAD
+      - run: npx --no -- commitlint --config config/commitlint.config.js --from '${{ github.event.pull_request.base.sha }}' --to HEAD

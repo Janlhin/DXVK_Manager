@@ -3,28 +3,31 @@
 
 Produces a single-file Windows executable. Run from the repo root:
 
-    venv_build/Scripts/pyinstaller.exe dxvk_manager.spec
+    venv_build/Scripts/pyinstaller.exe packaging/dxvk_manager.spec
 
 The frozen app resolves bundled data through ``sys._MEIPASS``:
   * ``assets``      -> DXVK conf / i18n .qm (see dxvk_toolkit/paths.bundle_dir)
   * ``dxvk_toolkit/ui/qml`` -> QML UI (see dxvk_toolkit/ui/app_qml.QML_DIR)
+  * ``docs``        -> third-party notices shown in the app
 """
 
 import os
 
-ROOT = os.path.abspath(SPECPATH)
+ROOT = os.path.abspath(os.path.join(SPECPATH, os.pardir))
 ASSETS = os.path.join(ROOT, "assets")
 QML = os.path.join(ROOT, "dxvk_toolkit", "ui", "qml")
+DOCS_NOTICES = os.path.join(ROOT, "docs", "THIRD_PARTY_NOTICES.md")
 
 block_cipher = None
 
 a = Analysis(
-    ["pyi_launch.py"],
+    [os.path.join(ROOT, "packaging", "pyi_launch.py")],
     pathex=[ROOT],
     binaries=[],
     datas=[
         (ASSETS, "assets"),
         (QML, "dxvk_toolkit/ui/qml"),
+        (DOCS_NOTICES, "docs"),
     ],
     hiddenimports=[
         # Qt submodules referenced from Python are auto-detected. The QML

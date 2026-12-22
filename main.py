@@ -1,6 +1,6 @@
-"""Launcher: python main.py  (or double-click the .pyw next to it).
+"""Launcher: python main.py  (or double-click a .pyw under launchers/).
 
-The script's own folder is already sys.path[0] when Python runs a file, so no
+The repository root is already sys.path[0] when Python runs this file, so no
 path surgery is needed; the redundant insert was easy to get wrong when the
 package layout changed.
 """
