@@ -496,6 +496,8 @@ Item {
                     required property string statusText
                     required property string statusKind
                     required property string coverUrl
+                    required property string coverRoundUrl
+                    required property string platform
                     required property string installPath
 
                     readonly property bool isHeader: row.gameKind === "header"

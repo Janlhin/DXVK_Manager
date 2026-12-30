@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import threading
 from pathlib import Path
 from typing import Any
@@ -106,17 +107,26 @@ class Settings:
             return dict(self._data)
 
     def flush(self) -> None:
+        """Persist the settings atomically, reporting failures instead of hiding them."""
         with _LOCK:
             path = settings_path()
-            tmp = path.with_suffix(".json.tmp")
             try:
-                tmp.write_text(
-                    json.dumps(self._data, indent=2, ensure_ascii=False),
-                    encoding="utf-8",
-                )
+                payload = json.dumps(self._data, indent=2, ensure_ascii=False)
+            except (OSError, TypeError) as exc:
+                raise RuntimeError(f"cannot encode settings: {exc}") from exc
+            fd, name = tempfile.mkstemp(
+                prefix=".settings.", suffix=".json.tmp", dir=str(path.parent)
+            )
+            tmp = Path(name)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                    handle.write(payload)
+                    handle.flush()
+                    os.fsync(handle.fileno())
                 os.replace(tmp, path)
-            except OSError:
-                pass
+            except OSError as exc:
+                tmp.unlink(missing_ok=True)
+                raise RuntimeError(f"cannot write settings: {exc}") from exc
 
 
 settings = Settings()

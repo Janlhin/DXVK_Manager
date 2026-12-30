@@ -45,6 +45,25 @@ Item {
         bridge.loadConfig()
         page.presetList = bridge.listPresets()
         page.applyDefaultPreview()
+        previewPane.writeEnabled = bridge.hasFile()
+    }
+
+    // hasFile() is a slot, not a notifying property: a plain binding to it
+    // would stay false forever. The fileOpened signal is what drives the
+    // preview pane's save button.
+    Connections {
+        target: bridge
+        function onFileOpened(path, name) {
+            previewPane.writeEnabled = true
+            page.importMessage = ""
+        }
+        function onPreviewChanged() {
+            page.previewDirty = true
+            page.refreshPreview()
+        }
+        function onPresetsChanged() {
+            page.presetList = bridge.listPresets()
+        }
     }
 
     property bool previewInitialised: false
@@ -72,8 +91,11 @@ Item {
 
     function setMode(value) {
         page.mode = value
+        // Purpose keys (simple) and section keys (advanced/full) do not
+        // overlap, so keeping a category selection empties the list.
+        page.currentSection = ""
         bridge.setSetting("config_mode", value)
-        bridge.filterConfig(toolbar.searchText, value, page.currentSection)
+        bridge.filterConfig(toolbar.searchText, value, "")
         page.previewDirty = true
     }
 
@@ -140,9 +162,10 @@ Item {
         anchors.bottom: parent.bottom
         anchors.left: rail.right
         anchors.right: divider.left
-        // The full application's hint points at pages this tool does not
-        // have; the reference file here is the bundled one.
-        emptyText: qsTr("还没有可用的配置选项。\n请确认安装目录下有 assets/dxvk.conf，或在「参考文件」里指定一个 dxvk.conf。")
+        // The second sentence of the translated hint points at a "参考文件"
+        // setting this tool does not have; show only the first line so the
+        // empty state stays truthful without changing the translation baseline.
+        emptyText: qsTr("还没有可用的配置选项。\n请确认安装目录下有 assets/dxvk.conf，或在「参考文件」里指定一个 dxvk.conf。").split("\n")[0]
         onOptionChanged: page.previewDirty = true
         onImportMessageCleared: page.importMessage = ""
     }
@@ -188,7 +211,7 @@ Item {
         width: page.previewWidth
         // The target is the .conf file that is open, not a game folder.
         mode: "file"
-        writeEnabled: bridge.hasFile()
+        writeEnabled: false
         onRefreshRequested: page.refreshPreview()
         onWriteRequested: {
             bridge.saveFile()

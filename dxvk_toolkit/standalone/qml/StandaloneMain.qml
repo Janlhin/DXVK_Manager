@@ -101,14 +101,17 @@ ApplicationWindow {
                 Shared.MiniButton {
                     Layout.alignment: Qt.AlignVCenter
                     text: qsTr("打开文件…")
-                    onClicked: bridge.importConfig()
+                    onClicked: configPage.importMessage = bridge.importConfig()
                 }
 
                 Shared.MiniButton {
                     Layout.alignment: Qt.AlignVCenter
                     text: qsTr("保存")
                     visible: window.currentFileName !== ""
-                    onClicked: bridge.saveFile()
+                    onClicked: {
+                        bridge.saveFile()
+                        configPage.refreshPreview()
+                    }
                 }
             }
         }

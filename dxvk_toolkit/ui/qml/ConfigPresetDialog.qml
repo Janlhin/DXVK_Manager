@@ -134,8 +134,11 @@ Dialog {
         }
     }
 
+    onOpened: presetNameField.forceActiveFocus()
+
     function openWithName() {
         presetNameField.text = ""
         presetDialog.open()
+        presetNameField.forceActiveFocus()
     }
 }

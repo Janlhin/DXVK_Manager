@@ -29,6 +29,10 @@ Item {
     signal gamePickerRequested()
     signal refreshRequested()
 
+    // getSetting has no NOTIFY signal; re-read the shared toggle when the
+    // configuration page becomes visible again after visiting Settings.
+    onVisibleChanged: if (visible && commentsSwitch) commentsSwitch.checked = bridge.getSetting("conf_comments") !== false
+
     Rectangle {
         id: previewBar
         anchors.left: parent.left
