@@ -22,9 +22,9 @@ os.environ["DXVK_MANAGER_HOME"] = str(_TMP_ROOT)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from dxvk_toolkit import confbuild, confspec, detect, installer, sources, steam  # noqa: E402
-from dxvk_toolkit.paths import asset_path, ledger  # noqa: E402
-from dxvk_toolkit.util import pe_machine  # noqa: E402
+from dxvk_toolkit import confbuild, confspec, detect, installer, sources, steam
+from dxvk_toolkit.paths import asset_path, ledger
+from dxvk_toolkit.util import pe_machine
 
 
 def make_fake_pe(path: Path, machine: int) -> None:
@@ -95,19 +95,30 @@ class ConfSpecTests(unittest.TestCase):
         self.assertIn("d3d9.maxFrameRate = 60", text)
         self.assertNotIn("d3d9.samplerAnisotropy", text)  # untouched options stay out
 
-    def test_quoting_escapes(self) -> None:
+    def test_quoting_has_no_backslash_escapes(self) -> None:
+        # DXVK toggles its string state on every '"' and has no escape syntax;
+        # literal quotes are stripped rather than backslash-escaped.
         text = confbuild.build_conf(
             self.model.groups,
             {"hud": 'say "hi"'},
             section_order=self.model.section_order,
         )
-        self.assertIn(r'dxvk.hud = "say \"hi\""', text)
+        self.assertIn('dxvk.hud = "say hi"', text)
+        self.assertNotIn('\\"', text)
+
+    def test_default_true_boolean_false_is_written(self) -> None:
+        text = confbuild.build_conf(
+            self.model.groups,
+            {"enableImplicitResolves": False},
+            section_order=self.model.section_order,
+        )
+        self.assertIn("dxvk.enableImplicitResolves = False", text)
 
     def test_boolean_false_is_omitted(self) -> None:
         text = confbuild.build_conf(
-            self.model.groups, {"enableHDR": False}, section_order=self.model.section_order
+            self.model.groups, {"tearFree": False}, section_order=self.model.section_order
         )
-        self.assertNotIn("enableHDR", text)
+        self.assertNotIn("tearFree", text)
 
     def test_bare_reference_values_stay_bare(self) -> None:
         # The reference writes some string options unquoted (Auto, 12_1); the
@@ -162,11 +173,11 @@ class ConfSpecTests(unittest.TestCase):
         self.assertNotIn("hud_unused", parsed)
         self.assertIn("not.ours", unknown)
 
-    def test_import_ignores_false_booleans(self) -> None:
+    def test_import_preserves_false_booleans(self) -> None:
         parsed, _unknown = confspec.parse_config_values(
             "dxgi.enableHDR = False\n", self.model
         )
-        self.assertNotIn("enableHDR", parsed)
+        self.assertIs(parsed.get("enableHDR"), False)
 
     def test_parser_handles_commented_keys(self) -> None:
         model = confspec.build_model(

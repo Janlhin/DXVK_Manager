@@ -41,11 +41,29 @@ from .paths import asset_path, settings
 from .sources import list_installed, reference_conf
 
 __all__ = [
-    "BASIC_KEYS", "BOOLEAN_RE", "COMMENT_RE", "ConfModel", "GPLASYNC_ONLY",
-    "KEY_RE", "LEGACY_KEYS", "MAX_CONF_BYTES", "MODES", "Member", "NUMBER_RE",
-    "OptionGroup", "PURPOSE", "PURPOSE_ORDER", "SECTION_RE", "ValidationError",
-    "build_model", "build_of", "consolidate", "parse_conf_text",
-    "parse_config_values", "purpose_of", "tier_of",
+    "BASIC_KEYS",
+    "BOOLEAN_RE",
+    "COMMENT_RE",
+    "GPLASYNC_ONLY",
+    "KEY_RE",
+    "LEGACY_KEYS",
+    "MAX_CONF_BYTES",
+    "MODES",
+    "NUMBER_RE",
+    "PURPOSE",
+    "PURPOSE_ORDER",
+    "SECTION_RE",
+    "ConfModel",
+    "Member",
+    "OptionGroup",
+    "ValidationError",
+    "build_model",
+    "build_of",
+    "consolidate",
+    "parse_conf_text",
+    "parse_config_values",
+    "purpose_of",
+    "tier_of",
 ]
 
 
@@ -111,7 +129,7 @@ def load_model(path: Path | None = None) -> ConfModel:
                 f"reference file too large: {Path(path).stat().st_size} bytes "
                 f"exceeds limit of {MAX_CONF_BYTES}"
             )
-        text = Path(path).read_text(encoding="utf-8", errors="replace")
+        text = Path(path).read_text(encoding="utf-8-sig", errors="replace")
     except OSError as exc:
         return build_model("", source=f"unreadable reference: {exc}")
     return build_model(text, source=label or str(path), path=Path(path))

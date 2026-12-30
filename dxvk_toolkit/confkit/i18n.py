@@ -7,6 +7,7 @@ reads application settings - that is what keeps the package portable.
 from __future__ import annotations
 
 import json
+import warnings
 from pathlib import Path
 
 from .curate import GPLASYNC_ONLY
@@ -41,7 +42,7 @@ def _load(lang: str) -> tuple[dict[str, str], dict[str, str]]:
         path = _assets / _FILENAME
         try:
             if path.is_file():
-                loaded = json.loads(path.read_text(encoding="utf-8"))
+                loaded = json.loads(path.read_text(encoding="utf-8-sig"))
                 if isinstance(loaded, dict):
                     raw_labels = loaded.get("_labels")
                     if isinstance(raw_labels, dict):
@@ -51,7 +52,10 @@ def _load(lang: str) -> tuple[dict[str, str], dict[str, str]]:
                         for k, v in loaded.items()
                         if not str(k).startswith("_")
                     }
-        except (OSError, ValueError):
+        except ValueError as exc:
+            warnings.warn(f"cannot parse {path}: {exc}", RuntimeWarning, stacklevel=2)
+            docs, labels = {}, {}
+        except OSError:
             docs, labels = {}, {}
 
     # The fork's extra options are absent from upstream's conf, so their text

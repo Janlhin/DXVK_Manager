@@ -6,7 +6,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .base import BOOLEAN_RE, COMMENT_RE, NUMBER_RE, _default_example, _has_value, _pretty_label
+from .base import (
+    BOOLEAN_RE,
+    COMMENT_RE,
+    NUMBER_RE,
+    _default_example,
+    _has_value,
+    _pretty_label,
+)
 from .curate import BASIC_KEYS
 from .i18n import documentation_overrides, label_overrides
 
@@ -177,6 +184,37 @@ class OptionGroup:
         """
         return self.type == "string" and any(member.bare_example for member in self.members)
 
+    @property
+    def is_integer(self) -> bool:
+        """True when the reference documents this number as an integer.
+
+        DXVK parses integer options with parseOptionValue<int32_t>, which
+        rejects decimal points even when the fractional part is zero.
+        """
+        if self.type != "number":
+            return False
+        examples = [
+            (member.example or "").strip()
+            for member in self.members
+            if NUMBER_RE.match((member.example or "").strip())
+        ]
+        return bool(examples) and all("." not in example for example in examples)
+
+    @property
+    def default_true(self) -> bool:
+        """True for booleans that upstream enables by default.
+
+        Omitting such an option does *not* turn it off, so an explicit False
+        must be written to the generated dxvk.conf.
+        """
+        if self.type != "boolean":
+            return False
+        return any(
+            (member.example or "").strip().lower() == "true"
+            for member in self.members
+            if BOOLEAN_RE.match((member.example or "").strip())
+        )
+
     def default_value(self) -> Any:
         if self.type == "boolean":
             return False
@@ -223,9 +261,12 @@ class ConfModel:
         """
         chosen: list[OptionGroup] = []
         for group in self.groups:
-            if basic_only and group.key not in BASIC_KEYS:
-                if not (current and _has_value(current.get(group.key))):
-                    continue
+            if (
+                basic_only
+                and group.key not in BASIC_KEYS
+                and not (current and _has_value(current.get(group.key)))
+            ):
+                continue
             if needle and not group.matches(needle):
                 continue
             chosen.append(group)
