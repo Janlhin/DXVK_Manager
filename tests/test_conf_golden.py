@@ -7,17 +7,16 @@ confkit extraction) changed nothing that users can see.
 from __future__ import annotations
 
 import json
-import os
 import sys
-import tempfile
 from pathlib import Path
 
-os.environ.setdefault("DXVK_MANAGER_HOME", str(Path(tempfile.gettempdir()) / "dxvk-golden"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+# capture_golden sets an isolated, non-persistent home before dxvk_toolkit is imported.
 from capture_golden import CASES, normalize  # noqa: E402
 
 from dxvk_toolkit import confbuild, confspec  # noqa: E402
+from dxvk_toolkit.confkit.build import display_width  # noqa: E402
 
 GOLDEN = Path(__file__).resolve().parent / "golden"
 
@@ -81,10 +80,15 @@ def main() -> int:
         checks.append("comments carry the Chinese documentation")
     else:
         problems.append("comments missing from the generated file")
-    if all(len(line) <= 76 or not line.startswith("#") for line in sample.splitlines()):
+    wide = [line for line in sample.splitlines()
+            if line.startswith("#") and display_width(line) > 76]
+    if not wide:
         checks.append("comment lines stay within 76 display columns")
     else:
-        problems.append("a comment line is wider than 76 columns")
+        problems.append(
+            f"a comment line is wider than 76 display columns "
+            f"({display_width(wide[0])}): {wide[0][:60]}"
+        )
 
     for line in checks:
         print(f"  [OK  ] {line}")

@@ -139,7 +139,8 @@ class StandaloneBridgeContractTests(unittest.TestCase):
 
     def test_the_model_is_exposed_for_the_context_property(self) -> None:
         self.assertIsNotNone(self.bridge.config)
-        self.assertGreaterEqual(self.bridge.config.rowCount(), 0)
+        self.bridge.loadConfig()
+        self.assertGreater(self.bridge.config.rowCount(), 0)
 
     def test_translation_context_is_the_standalone_one(self) -> None:
         """The Python strings live under "Standalone", not under "Bridge"."""

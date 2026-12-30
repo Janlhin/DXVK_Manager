@@ -43,6 +43,45 @@ function Add-MatchCheck {
     }
 }
 
+function Convert-GitDiffPath {
+    param([Parameter(Mandatory)][string]$Raw)
+    $value = $Raw.Trim()
+    if ($value.StartsWith('"') -and $value.EndsWith('"') -and $value.Length -ge 2) {
+        $inner = $value.Substring(1, $value.Length - 2)
+        $builder = [System.Text.StringBuilder]::new()
+        for ($i = 0; $i -lt $inner.Length; $i++) {
+            $ch = $inner[$i]
+            if ($ch -eq '\' -and $i + 1 -lt $inner.Length) {
+                $i++
+                $next = $inner[$i]
+                switch ($next) {
+                    'n' { [void]$builder.Append("`n") }
+                    't' { [void]$builder.Append("`t") }
+                    'r' { [void]$builder.Append("`r") }
+                    'a' { [void]$builder.Append([char]7) }
+                    'b' { [void]$builder.Append([char]8) }
+                    'f' { [void]$builder.Append([char]12) }
+                    'v' { [void]$builder.Append([char]11) }
+                    '"' { [void]$builder.Append('"') }
+                    '\' { [void]$builder.Append('\') }
+                    default {
+                        if ($next -match '^[0-7]{1,3}$') {
+                            [void]$builder.Append([char][Convert]::ToInt32($next, 8))
+                        } else {
+                            [void]$builder.Append('\').Append($next)
+                        }
+                    }
+                }
+            } else {
+                [void]$builder.Append($ch)
+            }
+        }
+        $value = $builder.ToString()
+    }
+    if ($value.StartsWith('b/')) { $value = $value.Substring(2) }
+    return $value
+}
+
 function Invoke-DiffScan {
     param(
         [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$DiffLines,
@@ -52,8 +91,9 @@ function Invoke-DiffScan {
     $file = ''
     $newLine = 0
     foreach ($line in $DiffLines) {
-        if ($line -match '^\+\+\+ b/(.+)$') {
-            $file = $Matches[1].Trim()
+        if ($line -match '^\+\+\+ (.+)$') {
+            $raw = $Matches[1].Trim()
+            $file = if ($raw -eq '/dev/null' -or $raw -eq '"/dev/null"') { '' } else { Convert-GitDiffPath $raw }
             $newLine = 0
             continue
         }
@@ -91,11 +131,11 @@ foreach ($term in $terms) {
 }
 $activeRules = @($rules.ToArray())
 
-$workingDiff = @(& git diff --no-color --unified=0)
+$workingDiff = @(& git -c core.quotePath=false diff --no-color --unified=0)
 Assert-ExitCode 'git diff' $LASTEXITCODE
 Invoke-DiffScan -DiffLines $workingDiff -Source 'worktree' -Rules $activeRules
 
-$stagedDiff = @(& git diff --cached --no-color --unified=0)
+$stagedDiff = @(& git -c core.quotePath=false diff --cached --no-color --unified=0)
 Assert-ExitCode 'git diff --cached' $LASTEXITCODE
 Invoke-DiffScan -DiffLines $stagedDiff -Source 'index' -Rules $activeRules
 

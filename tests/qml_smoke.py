@@ -19,11 +19,13 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 # ever happens.
 os.environ["QT_QUICK_BACKEND"] = "software"
 # Without a font directory the off-screen backend draws every glyph as a box.
-os.environ.setdefault("QT_QPA_FONTDIR", r"C:WindowsFonts")
+if os.name == "nt" and Path(r"C:\Windows\Fonts").is_dir():
+    os.environ.setdefault("QT_QPA_FONTDIR", r"C:\Windows\Fonts")
 os.environ.setdefault("DXVK_MANAGER_HOME", str(Path(tempfile.gettempdir()) / "dxvk-qml-smoke"))
+os.environ.setdefault("DXVK_CONFIGURATOR_HOME", str(Path(tempfile.gettempdir()) / "dxvk-qml-smoke-cfg"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from PySide6.QtCore import QObject, QUrl  # noqa: E402
+from PySide6.QtCore import QObject, QtMsgType, QUrl  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
 from PySide6.QtQuickControls2 import QQuickStyle  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
@@ -32,12 +34,32 @@ QQuickStyle.setStyle("Basic")  # must be set before the application exists
 
 FAILURES: list[str] = []
 WARNINGS: list[str] = []
+QML_ERRORS: list[str] = []
+
+ERROR_MARKERS = (
+    "referenceerror",
+    "typeerror",
+    "is not defined",
+    "cannot read property",
+    "cannot assign",
+    "is not a function",
+    "unable to assign",
+    "cannot load",
+    "no such directory",
+    "unavailable",
+    "is not a type",
+    "invalid override",
+)
 
 
 def handler(mode, context, message):  # noqa: ANN001
     text = str(message)
     if "does not support customization" in text or "is not a" in text or "ReferenceError" in text:
         WARNINGS.append(text)
+    if mode in (QtMsgType.QtWarningMsg, QtMsgType.QtCriticalMsg, QtMsgType.QtFatalMsg):
+        lowered = text.lower()
+        if any(marker in lowered for marker in ERROR_MARKERS):
+            QML_ERRORS.append(text)
 
 
 def pump(app: QApplication, seconds: float) -> None:
@@ -141,12 +163,22 @@ def main() -> int:
         rendered.save(str(shot))
         print(f"  [info] off-screen render saved: {shot}")
 
-    # Walk every page so each one instantiates for real.
+    # Walk every page so each one instantiates for real, and assert a key
+    # object from that page actually exists in the scene.
+    expected_page_objects = {
+        "games": "gamesPage",
+        "versions": "versionsPage",
+        "config": "configPage",
+        "settings": "noticesDialog",
+    }
     print("pages:")
     for index, name in enumerate(("games", "versions", "config", "settings")):
         window.setProperty("currentPage", index)
         pump(app, 0.6)
-        check(True, f"page '{name}' rendered")
+        object_name = expected_page_objects[name]
+        found = window.findChild(QObject, object_name)
+        check(found is not None, f"page '{name}' rendered",
+              "" if found is not None else f"missing objectName '{object_name}'")
 
     # The configuration page loads its catalogue from the bundled reference.
     deadline = time.time() + 15
@@ -205,6 +237,11 @@ def main() -> int:
     engine.deleteLater()
     pump(app, 0.2)
 
+    if QML_ERRORS:
+        print("qml errors:")
+        for item in QML_ERRORS[:8]:
+            print("  -", item)
+        FAILURES.append("qml errors present")
     if WARNINGS:
         print("qml warnings:")
         for item in WARNINGS[:8]:
