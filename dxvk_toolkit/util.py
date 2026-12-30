@@ -99,7 +99,7 @@ def setup_logging(verbose: bool = False) -> logging.Logger:
 log = logging.getLogger("dxvk_toolkit")
 
 
-def human_size(num: float | int | None) -> str:
+def human_size(num: float | None) -> str:
     if not num:
         return "-"
     value = float(num)
@@ -234,11 +234,11 @@ def file_buffer(path: str | os.PathLike[str], threshold: int = 8_000_000) -> Ite
     them while still allowing full-file searches.
     """
     try:
-        handle = open(path, "rb")
+        handle = open(path, "rb")  # noqa: SIM115 - closed by the with block below
     except OSError:
         yield b""
         return
-    try:
+    with handle:
         try:
             size = os.fstat(handle.fileno()).st_size
         except OSError:
@@ -255,8 +255,6 @@ def file_buffer(path: str | os.PathLike[str], threshold: int = 8_000_000) -> Ite
                     mapped.close()
         else:
             yield handle.read()
-    finally:
-        handle.close()
 
 
 def pe_imports(
@@ -366,13 +364,21 @@ def d3d_name_hits(path: str | os.PathLike[str]) -> set[str]:
     return hits
 
 
-# The DXVK banner sits 0.9-2.2 MB into the binary, so a real read is needed;
-# results are memoised per file identity because the UI asks repeatedly.
+# Real DXVK binaries carry their banner several megabytes into the image
+# (~6 MB into d3d11.dll; see fingerprint.embedded_version), so a short prefix
+# probe misses them and breaks root detection and the foreign-install guard.
+# The whole file is scanned through file_buffer (mmap for large files); results
+# are memoised per file identity because the UI asks repeatedly.
 _DXVK_PROBE_CACHE: dict[str, tuple[int, int, bool]] = {}
 
 
-def looks_like_dxvk(path: str | os.PathLike[str], probe_bytes: int = 2_500_000) -> bool:
-    """Cheap heuristic: DXVK binaries contain the DXVK version banner."""
+def looks_like_dxvk(path: str | os.PathLike[str], probe_bytes: int = 0) -> bool:
+    """Heuristic: DXVK binaries contain the DXVK version banner.
+
+    ``probe_bytes=0`` (the default) scans the entire file; a positive value
+    limits the search to the first ``probe_bytes`` bytes for callers that want
+    a bounded prefix probe.
+    """
     key = os.path.normcase(os.path.abspath(str(path)))
     try:
         info = os.stat(path)
@@ -382,11 +388,14 @@ def looks_like_dxvk(path: str | os.PathLike[str], probe_bytes: int = 2_500_000) 
     if cached is not None and cached[0] == int(info.st_mtime) and cached[1] == info.st_size:
         return cached[2]
     try:
-        with open(path, "rb") as handle:
-            data = handle.read(probe_bytes)
+        if probe_bytes > 0:
+            with open(path, "rb") as handle:
+                result = b"DXVK" in handle.read(probe_bytes)
+        else:
+            with file_buffer(path) as data:
+                result = b"DXVK" in data
     except OSError:
         return False
-    result = b"DXVK" in data
     _DXVK_PROBE_CACHE[key] = (int(info.st_mtime), info.st_size, result)
     return result
 
@@ -404,5 +413,5 @@ def open_in_file_manager(path: str | os.PathLike[str]) -> None:
             subprocess.Popen(["open", target])
         else:
             subprocess.Popen(["xdg-open", target])
-    except Exception:  # pragma: no cover - platform dependent
+    except Exception:  # noqa: BLE001  # pragma: no cover - platform dependent
         log.warning("Could not open %s in the file manager", target)
