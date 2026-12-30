@@ -87,6 +87,32 @@ ApplicationWindow {
                             delegate: Item {
                                 width: tabLabel.implicitWidth + 30
                                 height: tabRow.height
+                                activeFocusOnTab: true
+                                focus: window.currentPage === index
+
+                                // Keyboard navigation: Tab reaches the active
+                                // tab, Left/Right move between tabs, Enter/Space
+                                // activate the focused one.
+                                onFocusChanged: if (focus && window.currentPage !== index)
+                                    window.currentPage = index
+                                Keys.onLeftPressed: {
+                                    var prev = (index - 1 + window.pages.length) % window.pages.length
+                                    window.currentPage = prev
+                                    tabRepeater.itemAt(prev).forceActiveFocus()
+                                }
+                                Keys.onRightPressed: {
+                                    var next = (index + 1) % window.pages.length
+                                    window.currentPage = next
+                                    tabRepeater.itemAt(next).forceActiveFocus()
+                                }
+                                Keys.onReturnPressed: window.currentPage = index
+                                Keys.onEnterPressed: window.currentPage = index
+                                Keys.onPressed: function (event) {
+                                    if (event.key === Qt.Key_Space) {
+                                        window.currentPage = index
+                                        event.accepted = true
+                                    }
+                                }
 
                                 Rectangle {
                                     anchors.fill: parent
