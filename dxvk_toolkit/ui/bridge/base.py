@@ -8,6 +8,7 @@ every signal and every slot QML can see stays on the facade
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from typing import Any
 
@@ -48,6 +49,11 @@ class BridgeService:
 
     def _set_busy(self, value: bool) -> None:
         self._host._set_busy(value)
+
+    @property
+    def _cancel(self) -> threading.Event:
+        """Shared cancellation token, set by ``Bridge.shutdown()``."""
+        return self._host._jobs.cancel
 
     def _status(self, text: str, kind: str = "info") -> None:
         self._host.statusMessage.emit(text, kind)

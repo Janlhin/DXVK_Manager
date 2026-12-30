@@ -17,6 +17,9 @@ ApplicationWindow {
     property bool busy: false
     property string statusText: qsTr("就绪")
     property string statusKind: "info"
+    // Last config target the editor actually switched to; name-only refreshes
+    // carry the same key and must not kick the user back to the config page.
+    property string lastConfigTarget: ""
 
     readonly property var pages: [
         { label: qsTr("游戏库"), hint: qsTr("扫描并管理游戏") },
@@ -35,8 +38,9 @@ ApplicationWindow {
         // A game-specific config target (set from the detail dialog or the
         // picker on the config page) brings the config editor to the front.
         function onConfigTargetChanged(key, name) {
-            if (key !== "")
+            if (key !== "" && window.lastConfigTarget !== key)
                 window.currentPage = 2
+            window.lastConfigTarget = key
         }
     }
 

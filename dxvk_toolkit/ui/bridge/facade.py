@@ -385,9 +385,26 @@ class Bridge(QObject):
     @Slot(object, object)
     def _run_callback(self, result: Any, callback: Any) -> None:
         try:
-            callback(result)
+            if callback is not None:
+                callback(result)
         except Exception as exc:  # noqa: BLE001
-            log.warning("bridge callback failed: %s", exc)
+            log.warning("bridge callback failed: %s", exc, exc_info=log.isEnabledFor(10))
+            self.statusMessage.emit(f"{self.tr('操作失败')}：{exc}", "error")
+        finally:
+            # Every submitted task owns exactly one busy increment, released
+            # here even when the callback raises.
+            self._set_busy(False)
+
+    def configTargetNameChanged(self) -> None:
+        """Refresh the config target label without switching the target.
+
+        Not a Qt signal (the QML signal surface is pinned by the contract
+        tests): it reuses ``configTargetChanged`` with the current key, and
+        ``main.qml`` only navigates when the key actually changes.
+        """
+        self.configTargetChanged.emit(
+            self._config_service.target, self._config_service.target_name
+        )
 
     def _apply_cover(self, key: str, card_uri: str, round_uri: str) -> None:
         """Apply the sliced cover URLs (card + round) to the row (§22 B)."""
@@ -435,24 +452,28 @@ class Bridge(QObject):
 
     def _submit(self, work: Any, done: Any, error_label: str | None, quiet: bool = False,
                 *, pool: Any = None, on_error: Any = None) -> None:
+        # One busy increment per submitted task; the paired decrement lives in
+        # _run_callback's finally, so no service can leak or double-decrement
+        # the counter (§31.1 / §31.2).
+        self._set_busy(True)
+
         def runner() -> None:
             try:
                 result = work()
             except Exception as exc:  # noqa: BLE001 - reported to the UI
                 log.warning("bridge task failed: %s: %s", error_label or "task", exc,
                             exc_info=log.isEnabledFor(10))
-                if not quiet:
+                if not quiet and not self._jobs.cancel.is_set():
                     self.statusMessage.emit(f"{error_label or self.tr('操作失败')}：{exc}", "error")
-                    self._set_busy(False)
-                if on_error is not None:
-                    # Pending-set bookkeeping must run even when the task
-                    # failed, otherwise a game stays "in flight" forever.
-                    self.taskFinished.emit(None, on_error)
+                # Always emit so on_error runs and _run_callback balances busy,
+                # even when on_error is None.
+                self.taskFinished.emit(None, on_error)
                 return
             # Emitting is thread safe and delivers on the interface thread.
             self.taskFinished.emit(result, done)
 
-        (pool or self._jobs.pool).submit(runner)
+        if self._jobs.submit(pool or self._jobs.pool, runner) is None:
+            self._set_busy(False)
 
     def shutdown(self) -> None:
         self._jobs.shutdown()

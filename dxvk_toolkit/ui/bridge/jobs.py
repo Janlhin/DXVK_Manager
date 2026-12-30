@@ -9,8 +9,10 @@ collapse duplicate requests for the same object.
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
+from typing import Any
 
 
 class JobService:
@@ -31,6 +33,10 @@ class JobService:
         self._busy = False
         # In-flight task keys, grouped by purpose ("detect", "cover").
         self._pending: dict[str, set[str]] = {}
+        # Shared cancellation token: shutdown sets it so running downloads and
+        # name lookups stop cooperatively instead of hanging the process exit.
+        self.cancel = threading.Event()
+        self._active = 0
 
     # -- busy indicator --------------------------------------------------
     @property
@@ -71,7 +77,34 @@ class JobService:
         with self._lock:
             return set(self._pending.get(group, ()))
 
+    # -- submission -------------------------------------------------------
+    def submit(self, pool: ThreadPoolExecutor, fn: Callable[[], Any]) -> Future[Any] | None:
+        """Run ``fn`` unless shutdown already started; track active tasks."""
+        with self._lock:
+            if self.cancel.is_set():
+                return None
+            self._active += 1
+
+        def guarded() -> Any:
+            try:
+                return fn()
+            finally:
+                with self._lock:
+                    self._active -= 1
+
+        return pool.submit(guarded)
+
     # -- shutdown --------------------------------------------------------
-    def shutdown(self) -> None:
-        for pool in (self.pool, self.detect_pool, self.name_pool):
+    def shutdown(self, timeout: float = 5.0) -> None:
+        """Signal cancellation, then drain running tasks within ``timeout``."""
+        self.cancel.set()
+        pools = (self.name_pool, self.detect_pool, self.pool)
+        for pool in pools:
             pool.shutdown(wait=False, cancel_futures=True)
+        deadline = time.monotonic() + timeout
+        while self._active > 0 and time.monotonic() < deadline:
+            time.sleep(0.02)
+        # With cooperative cancellation in place, wait=True now returns
+        # promptly and leaves no live worker threads behind.
+        for pool in pools:
+            pool.shutdown(wait=True, cancel_futures=True)
