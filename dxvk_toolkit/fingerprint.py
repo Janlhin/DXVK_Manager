@@ -24,6 +24,7 @@ import hashlib
 import os
 import re
 import shutil
+import threading
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -187,32 +188,60 @@ def build_cache_index(kinds: Iterable[str] = ("dxvk", "gplasync")) -> dict[str, 
 
 
 _INDEX: dict[str, tuple[str, str, str]] | None = None
-_INDEX_STAMP: float = 0.0
+_INDEX_STAMP: tuple[tuple[str, float, int], ...] = ()
+_INDEX_LOCK = threading.Lock()
+
+
+def _cache_file_stamps() -> tuple[tuple[str, float, int], ...]:
+    """Fingerprint every cached DLL by (path, mtime, size).
+
+    A folder mtime sum missed in-place DLL replacements that kept the same
+    timestamp and additions/removals cancelling each other out.
+    """
+    stamps: list[tuple[str, float, int]] = []
+    for kind in ("dxvk", "gplasync"):
+        try:
+            versions = [child for child in sources.cache_dir(kind).iterdir() if child.is_dir()]
+        except OSError:
+            continue
+        for version_dir in versions:
+            bin_root = sources.find_bin_root(version_dir)
+            if bin_root is None:
+                continue
+            for arch in ("x64", "x32"):
+                folder = bin_root / arch
+                if not folder.is_dir():
+                    continue
+                try:
+                    files = [c for c in folder.iterdir() if c.suffix.lower() == ".dll"]
+                except OSError:
+                    continue
+                for dll in files:
+                    try:
+                        stat = dll.stat()
+                    except OSError:
+                        continue
+                    stamps.append((str(dll), stat.st_mtime, stat.st_size))
+    return tuple(sorted(stamps))
 
 
 def _cache_index() -> dict[str, tuple[str, str, str]]:
-    """Memoized cache index, rebuilt when the download cache changes size."""
+    """Memoized cache index, rebuilt when any cached DLL changes."""
     global _INDEX, _INDEX_STAMP
-    stamp = 0.0
-    for kind in ("dxvk", "gplasync"):
-        try:
-            stamp += sum(
-                child.stat().st_mtime
-                for child in sources.cache_dir(kind).iterdir()
-                if child.is_dir()
-            )
-        except OSError:
-            pass
-    if _INDEX is None or stamp != _INDEX_STAMP:
-        _INDEX = build_cache_index()
-        _INDEX_STAMP = stamp
-    return _INDEX
+    stamp = _cache_file_stamps()
+    with _INDEX_LOCK:
+        if _INDEX is None or stamp != _INDEX_STAMP:
+            _INDEX = build_cache_index()
+            _INDEX_STAMP = stamp
+        return _INDEX
 
 
 def forget_cache_index() -> None:
     """Drop the memoized hash index (call after downloads/deletions)."""
-    global _INDEX
-    _INDEX = None
+    global _INDEX, _INDEX_STAMP
+    with _INDEX_LOCK:
+        _INDEX = None
+        _INDEX_STAMP = ()
 
 
 # --------------------------------------------------------------------------

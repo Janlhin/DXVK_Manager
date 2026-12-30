@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import threading
+import uuid
 from pathlib import Path
 
 from .paths import data_root
@@ -276,15 +277,26 @@ def _folder_stamp(game_dir: str | os.PathLike[str]) -> str:
     changes invalidate the entry as well.
     """
 
+    root = Path(game_dir)
     try:
-        parts = [str(int(Path(game_dir).stat().st_mtime))]
+        stat = root.stat()
     except OSError:
         return "0"
-    root = Path(game_dir)
+    # Keep float mtime (int seconds missed same-second replacements) and fold
+    # in the main executable so swapping only the exe invalidates the entry.
+    parts = [f"{stat.st_mtime!r}:{stat.st_size}"]
+    exe = biggest_executable(root)
+    if exe is not None:
+        try:
+            exe_stat = exe.stat()
+            parts.append(f"{exe.name}:{exe_stat.st_mtime!r}:{exe_stat.st_size}")
+        except OSError:
+            pass
     dll_dir = resolve_dll_dir(root, KNOWN_DLLS)
     if dll_dir != root:
         try:
-            parts.append(str(int(dll_dir.stat().st_mtime)))
+            dll_stat = dll_dir.stat()
+            parts.append(f"{dll_stat.st_mtime!r}:{dll_stat.st_size}")
         except OSError:
             pass
     return ":".join(parts)
@@ -301,10 +313,22 @@ def flush_detect_cache() -> None:
         except (TypeError, ValueError) as exc:
             log.debug("could not serialise detection cache: %s", exc)
             return
-    try:
-        _detect_cache_file().write_text(payload, encoding="utf-8")
-    except OSError as exc:
-        log.debug("could not persist detection cache: %s", exc)
+        # Serialisation and replacement happen under the same lock, using a
+        # unique temporary file so concurrent writers cannot interleave.
+        cache_file = _detect_cache_file()
+        tmp = cache_file.with_name(
+            f"{cache_file.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+        )
+        try:
+            with tmp.open("w", encoding="utf-8") as fh:
+                fh.write(payload)
+            os.replace(tmp, cache_file)
+        except (OSError, TypeError, ValueError) as exc:
+            log.debug("could not persist detection cache: %s", exc)
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
 
 
 def describe_game(

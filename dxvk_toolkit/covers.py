@@ -127,28 +127,41 @@ def _is_image(path: Path) -> bool:
     return any(head.startswith(magic) for magic in _IMAGE_MAGIC)
 
 
+def _usable_cover(path: Path) -> bool:
+    """A valid, non-trivial cached image; a racing stat() is just a miss."""
+    try:
+        return path.is_file() and path.stat().st_size > 1024 and _is_image(path)
+    except OSError:
+        return False
+
+
 def download_cover(key: str, urls: Sequence[str], timeout: float = 25.0) -> bool:
-    """Fetch the first working URL into the cache. Returns True on success."""
+    """Fetch the first working URL into the cache. Returns True on success.
+
+    Cancellation is propagated to the caller; every other failure degrades to
+    "no artwork" (the contract of this module is never to raise on I/O races).
+    """
     if not urls:
         return False
     target = original_path(key)
-    if target.is_file() and target.stat().st_size > 1024 and _is_image(target):
+    if _usable_cover(target):
         return True
     for url in urls:
         try:
             net.http_download(url, target, timeout=timeout)
+        except net.Cancelled:
+            raise
         except Exception as exc:  # noqa: BLE001 - artwork is optional
             log.debug("cover download failed (%s): %s", url, exc)
             continue
-        if target.is_file() and target.stat().st_size > 1024 and _is_image(target):
+        if _usable_cover(target):
             return True
         # Not an image: drop it so the next run retries a different host.
-        if target.is_file() and not _is_image(target):
-            log.debug("cover at %s is not an image, discarding", url)
-            try:
+        try:
+            if target.is_file():
                 target.unlink()
-            except OSError:
-                pass
+        except OSError:
+            pass
     return False
 
 
