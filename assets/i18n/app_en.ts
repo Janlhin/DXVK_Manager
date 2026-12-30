@@ -585,47 +585,47 @@ Download any DXVK version on the Versions page first (it bundles a reference fil
     <context>
         <name>ConfigPreviewPane</name>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="50" />
+            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="54" />
             <source>dxvk.conf 预览</source>
             <translation>dxvk.conf preview</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="108" />
+            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="112" />
             <source>保存</source>
             <translation>Save</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="134" />
+            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="138" />
             <source>保存为文件…</source>
             <translation>Save as file…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="109" />
+            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="113" />
             <source>写入游戏…</source>
             <translation>Write to game…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="171" />
+            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="175" />
             <source>和游戏 exe 放在同一目录即可生效；这里可以独立导出，不需要扫描游戏。</source>
             <translation>Placed next to the game exe it takes effect; export it here on its own, no library scan needed.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="84" />
+            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="88" />
             <source>复制</source>
             <translation>Copy</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="68" />
+            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="72" />
             <source>带注释</source>
             <translation>Comments</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="109" />
+            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="113" />
             <source>应用并写入 %1</source>
             <translation>Apply and write to %1</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="170" />
+            <location filename="dxvk_toolkit/ui/qml/ConfigPreviewPane.qml" line="174" />
             <source>把文件放在游戏 exe 所在目录即可生效；也可以直接导出到任意位置。</source>
             <translation>Placed next to the game exe it takes effect; you can also export it anywhere.</translation>
         </message>
@@ -679,17 +679,17 @@ Download any DXVK version on the Versions page first (it bundles a reference fil
     <context>
         <name>ConfiguratorPage</name>
         <message>
-            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="202" />
+            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="235" />
             <source>「性能优先」「兼容优先」「纯净」为内置预设，不可覆盖。</source>
             <translation>"Performance", "Compatibility" and "Clean" are built-in presets and cannot be overwritten.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="201" />
+            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="234" />
             <source>把当前勾选的所有选项保存为自定义预设，之后可在任意配置文件上一键套用。</source>
             <translation>Saves every currently selected option as a custom preset that can be applied to any configuration file in one click.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="145" />
+            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="178" />
             <source>还没有可用的配置选项。
 请确认安装目录下有 assets/dxvk.conf，或在「参考文件」里指定一个 dxvk.conf。</source>
             <translation>No config options available yet.
@@ -793,87 +793,87 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
     <context>
         <name>GameDetailDialog</name>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="450" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="461" />
             <source> · 下载中…</source>
             <translation> · downloading…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="451" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="462" />
             <source> · 已下载</source>
             <translation> · downloaded</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="451" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="462" />
             <source> · 未下载</source>
             <translation> · not downloaded</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="354" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="364" />
             <source>DXVK 来源</source>
             <translation>DXVK source</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="556" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="567" />
             <source>DXVK 配置</source>
             <translation>DXVK config</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="274" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="284" />
             <source>Direct3D 未知</source>
             <translation>Direct3D unknown</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="273" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="283" />
             <source>Direct3D 识别中…</source>
             <translation>Detecting Direct3D…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="493" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="504" />
             <source>下载中…</source>
             <translation>Downloading…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="729" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="743" />
             <source>仍要移除</source>
             <translation>Remove anyway</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="518" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="529" />
             <source>共 %1 个可下载版本，已下载 %2 个。选择未下载的版本会自动下载；应用时会自动备份原有 DLL（.bkp）。</source>
             <translation>%1 downloadable versions, %2 downloaded. Picking a version that is not downloaded fetches it automatically; applying backs up the original DLLs (.bkp).</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="611" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="622" />
             <source>关闭</source>
             <translation>Close</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="666" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="680" />
             <source>即将从游戏目录删除 DXVK v%1 并清除接管记录。</source>
             <translation>DXVK v%1 will be deleted from the game folder and the takeover record cleared.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="667" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="681" />
             <source>即将从游戏目录删除 DXVK 并清除接管记录。</source>
             <translation>DXVK will be deleted from the game folder and the takeover record cleared.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="663" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="677" />
             <source>即将删除：DXVK v%1。</source>
             <translation>About to delete: DXVK v%1.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="713" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="727" />
             <source>取消</source>
             <translation>Cancel</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="677" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="691" />
             <source>同时清理 dxvk.conf、DXVK 日志与着色器缓存</source>
             <translation>Also remove dxvk.conf, the DXVK logs and the shader cache</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="224" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="234" />
             <source>安装路径</source>
             <translation>Install path</translation>
         </message>
@@ -883,7 +883,7 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
             <translation>Official DXVK</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="494" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="505" />
             <source>已下载</source>
             <translation>Downloaded</translation>
         </message>
@@ -903,82 +903,82 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
             <translation>Installed DXVK (%1) · the binaries carry no version banner, source cannot be verified</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="533" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="544" />
             <source>应用 DXVK</source>
             <translation>Apply DXVK</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="242" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="252" />
             <source>打开目录</source>
             <translation>Open folder</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="338" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="348" />
             <source>接管后此 DXVK 归本工具管理：显示版本、可直接升级；还原点从 Windows 系统目录补建（并非游戏原始文件）。</source>
             <translation>After adoption this DXVK is managed here: its version is shown and upgrades work directly; restore points are built from the Windows system directories (they are not the game's original files).</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="319" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="329" />
             <source>接管并补还原点</source>
             <translation>Adopt + build restore points</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="303" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="313" />
             <source>接管此安装</source>
             <translation>Adopt this installation</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="494" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="505" />
             <source>未下载 · 选后自动下载</source>
             <translation>Not downloaded · picked versions download automatically</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="515" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="526" />
             <source>正在下载 %1 …完成后即可「应用 DXVK」，请稍候。</source>
             <translation>Downloading %1 … you can "Apply DXVK" once it finishes; please wait.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="517" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="528" />
             <source>没有可用版本：离线且本地无缓存。联网后可到「版本库」点「强制刷新」。</source>
             <translation>No versions available: offline with no local cache. Go online and press "Force refresh" on the Versions page.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="355" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="365" />
             <source>版本</source>
             <translation>Version</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="593" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="604" />
             <source>移除 DXVK</source>
             <translation>Remove DXVK</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="651" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="665" />
             <source>移除 DXVK？</source>
             <translation>Remove DXVK?</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="651" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="665" />
             <source>移除未接管的 DXVK？</source>
             <translation>Remove the unmanaged DXVK?</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="577" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="588" />
             <source>还原原始 DLL</source>
             <translation>Restore original DLLs</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="661" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="675" />
             <source>这套 DXVK 不是本工具安装的，移除后无法通过本工具还原。</source>
             <translation>This DXVK was not installed by this tool; once removed it cannot be restored here.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="454" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="465" />
             <source>（下载中…）</source>
             <translation> (downloading…)</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="454" />
+            <location filename="dxvk_toolkit/ui/qml/GameDetailDialog.qml" line="465" />
             <source>（没有可用版本）</source>
             <translation>(no versions available)</translation>
         </message>
@@ -1074,7 +1074,7 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
         <name>GamesPage</name>
         <message>
             <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="345" />
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="608" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="610" />
             <source>Direct3D 未知</source>
             <translation>Direct3D unknown</translation>
         </message>
@@ -1095,13 +1095,13 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
             <translation>Platform</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="673" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="675" />
             <source>开始扫描</source>
             <translation>Start scan</translation>
         </message>
         <message>
             <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="403" />
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="639" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="641" />
             <source>打开目录</source>
             <translation>Open folder</translation>
         </message>
@@ -1126,7 +1126,7 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
             <translation>Arch</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="665" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="667" />
             <source>点「扫描」读取 Steam 库（含所有库文件夹），或「＋ 添加文件夹」指定任意游戏目录。</source>
             <translation>Press "Scan" to read the Steam library (including every library folder), or use "＋ Add folder" to pick any game directory.</translation>
         </message>
@@ -1142,18 +1142,18 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
         </message>
         <message>
             <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="344" />
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="607" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="609" />
             <source>识别中…</source>
             <translation>Detecting…</translation>
         </message>
         <message>
             <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="411" />
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="627" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="629" />
             <source>详情</source>
             <translation>Details</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="658" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="660" />
             <source>还没有游戏</source>
             <translation>No games yet</translation>
         </message>
@@ -1166,204 +1166,205 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
     <context>
         <name>SettingsPage</name>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="637" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="660" />
             <source>DXVK Version Manager · Python edition v%1
 界面：PySide6 + QML（Qt Quick）；核心逻辑为与界面无关的纯 Python 标准库实现。中文选项说明由本项目翻译，英文原文来自 DXVK 的 dxvk.conf。</source>
             <translation>DXVK Version Manager · Python edition v%1
 UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library implementation independent of the UI. The Chinese option descriptions are translated by this project; the English originals come from DXVK's dxvk.conf.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="461" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="484" />
             <source>dxvk 缓存 %1（%2 个版本） · gplasync 缓存 %3（%4 个版本） · 失效安装记录 %5 条</source>
             <translation>dxvk cache %1 (%2 versions) · gplasync cache %3 (%4 versions) · %5 stale install records</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="269" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="290" />
             <source>下载源</source>
             <translation>Download source</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="218" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="239" />
             <source>代理</source>
             <translation>Proxy</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="634" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="657" />
             <source>关于</source>
             <translation>About</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="411" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="434" />
             <source>切换界面文字立即生效，无需重启；选项说明的语言独立设置，互不影响。</source>
             <translation>Switches the UI text immediately; no restart needed. The option-description language is set separately and is unaffected.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="786" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="809" />
             <source>取消</source>
             <translation>Cancel</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="453" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="476" />
             <source>存储与清理</source>
             <translation>Storage &amp; cleanup</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="297" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="318" />
             <source>官方源被墙时自动改用镜像</source>
             <translation>Falls back to mirrors automatically when the official source is unreachable</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="501" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="524" />
             <source>官方资源</source>
             <translation>Official resources</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="358" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="381" />
             <source>导出的 dxvk.conf</source>
             <translation>Exported dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="774" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="797" />
             <source>将删除 %1 个版本，共 %2。正在被游戏使用的版本会保留。</source>
             <translation>%1 versions (%2) will be deleted. Versions in use by games are kept.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="432" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="455" />
             <source>已下载的版本放在这里；游戏目录只会出现 DXVK 的 DLL 和安装时生成的 .bkp 备份。</source>
             <translation>Downloaded versions live here; a game folder only ever shows the DXVK DLLs and the .bkp backups created on install.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="370" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="393" />
             <source>开启后每个选项上方会写入中文说明（与原版工具一致）；关闭则只输出选项本身。预览与导出使用同一份内容。</source>
             <translation>When on, each option gets a comment above it (like the original tool); when off, only the options are written. Preview and export share the same content.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="198" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="219" />
             <source>打开后程序不发起任何网络请求：版本列表与封面只使用本地已有内容，下载会直接提示离线模式已开启。</source>
             <translation>When on, the app makes no network requests: version lists and covers come from local content only, and downloads report that offline mode is on.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="436" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="459" />
             <source>打开数据目录</source>
             <translation>Open data folder</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="253" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="274" />
             <source>探测本地代理</source>
             <translation>Detect local proxy</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="424" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="447" />
             <source>数据目录</source>
             <translation>Data folder</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="706" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="729" />
             <source>未找到第三方声明文件。</source>
             <translation>The third-party notices file was not found.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="547" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="570" />
             <source>查看完整第三方声明</source>
             <translation>View full third-party notices</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="773" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="796" />
             <source>没有可清理的版本——其余版本正被游戏使用，会保留。</source>
             <translation>Nothing to clear - the remaining versions are in use by games and will be kept.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="310" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="332" />
             <source>测试中…</source>
             <translation>Testing…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="307" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="72" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="328" />
             <source>测试连接</source>
             <translation>Test connection</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="486" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="509" />
             <source>清理失效安装记录</source>
             <translation>Prune stale install records</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="792" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="815" />
             <source>清空</source>
             <translation>Clear</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="478" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="501" />
             <source>清空 dxvk 缓存</source>
             <translation>Clear dxvk cache</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="750" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="773" />
             <source>清空 dxvk 缓存？</source>
             <translation>Clear the dxvk cache?</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="482" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="505" />
             <source>清空 gplasync 缓存</source>
             <translation>Clear gplasync cache</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="750" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="773" />
             <source>清空 gplasync 缓存？</source>
             <translation>Clear the gplasync cache?</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="469" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="492" />
             <source>清空缓存会保留正在被游戏使用的版本；游戏目录里的着色器缓存等伴生文件在游戏详情的「移除 DXVK」里清理。</source>
             <translation>A blanket wipe keeps the versions some game runs on; shader caches and other companion files in a game folder are cleaned via "Remove DXVK" in the game details.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="334" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="357" />
             <source>点「测试连接」会真实拉取一次版本列表</source>
             <translation>"Test connection" actually fetches the version list once</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="396" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="419" />
             <source>界面语言</source>
             <translation>Interface language</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="228" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="249" />
             <source>直连</source>
             <translation>Direct</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="186" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="207" />
             <source>离线模式</source>
             <translation>Offline mode</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="671" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="694" />
             <source>第三方声明</source>
             <translation>Third-Party Notices</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="403" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="426" />
             <source>简体中文</source>
             <translation>简体中文</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="211" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="232" />
             <source>网络与下载源</source>
             <translation>Network and download source</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="228" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="249" />
             <source>自动</source>
             <translation>Auto</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="228" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="249" />
             <source>自定义</source>
             <translation>Custom</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="540" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="563" />
             <source>鸣谢</source>
             <translation>Credits</translation>
         </message>
@@ -1371,93 +1372,106 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
     <context>
         <name>Standalone</name>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="83" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="252" />
             <source>共 {} 个选项（{}）</source>
             <translation>{} options ({})</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="291" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="523" />
             <source>内置预设不能覆盖，请换一个名字</source>
             <translation>Built-in presets cannot be overwritten - please pick another name</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="176" />
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="196" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="178" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="388" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="411" />
             <source>写入失败：{}</source>
             <translation>Failed to write: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="209" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="427" />
             <source>导入 dxvk.conf</source>
             <translation>Import dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="188" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="402" />
             <source>导出 dxvk.conf</source>
             <translation>Export dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="152" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="337" />
             <source>已从 {} 导入 {} 个选项</source>
             <translation>Imported {} options from {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="294" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="526" />
             <source>已保存预设「{}」</source>
             <translation>Saved preset "{}"</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="178" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="392" />
             <source>已写入 {}</source>
             <translation>Written to {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="320" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="554" />
             <source>已切换到中文</source>
             <translation>Switched to Chinese</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="320" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="554" />
             <source>已切换到英文</source>
             <translation>Switched to English</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="341" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="575" />
             <source>已复制到剪贴板</source>
             <translation>Copied to the clipboard</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="199" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="417" />
             <source>已导出到 {}</source>
             <translation>Exported to {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="252" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="475" />
             <source>已还原：{}</source>
             <translation>Restored: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="87" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="372" />
+            <source>当前配置文件尚未保存，确定放弃改动并退出吗？</source>
+            <translation>This configuration file has unsaved changes. Discard them and quit?</translation>
+        </message>
+        <message>
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="371" />
+            <source>有未保存的改动</source>
+            <translation>Unsaved changes</translation>
+        </message>
+        <message>
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="256" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="313" />
             <source>未找到参考文件</source>
             <translation>reference file not found</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="171" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="382" />
             <source>没有打开的文件</source>
             <translation>No file is open</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="143" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="259" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="320" />
             <source>读取失败：{}</source>
             <translation>Failed to read: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="232" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="452" />
             <source>还没有载入参考文件</source>
             <translation>No reference file loaded yet</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="154" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="339" />
             <source>，另有 {} 个选项不在参考文件里（已忽略）</source>
             <translation>; another {} options are not in the reference file (ignored)</translation>
         </message>
@@ -1470,7 +1484,7 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
             <translation>DXVK Configurator</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/qml/StandaloneMain.qml" line="109" />
+            <location filename="dxvk_toolkit/standalone/qml/StandaloneMain.qml" line="128" />
             <source>保存</source>
             <translation>Save</translation>
         </message>
@@ -1480,12 +1494,12 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
             <translation>Ready</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/qml/StandaloneMain.qml" line="103" />
+            <location filename="dxvk_toolkit/standalone/qml/StandaloneMain.qml" line="122" />
             <source>打开文件…</source>
             <translation>Open file…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/qml/StandaloneMain.qml" line="76" />
+            <location filename="dxvk_toolkit/standalone/qml/StandaloneMain.qml" line="95" />
             <source>配置生成器</source>
             <translation>Configurator</translation>
         </message>
@@ -1493,77 +1507,77 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
     <context>
         <name>VersionsPage</name>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="353" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="375" />
             <source>   ·   已下载到本地</source>
             <translation>   ·   downloaded locally</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="399" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="421" />
             <source>Release 页</source>
             <translation>Release page</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="387" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="409" />
             <source>下载</source>
             <translation>Download</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="523" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="545" />
             <source>下载中…  </source>
             <translation>Downloading…  </translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="581" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="603" />
             <source>删除</source>
             <translation>Delete</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="405" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="427" />
             <source>删除本地</source>
             <translation>Delete local copy</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="552" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="574" />
             <source>删除本地版本</source>
             <translation>Delete the local copy</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="601" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="623" />
             <source>取消</source>
             <translation>Cancel</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="393" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="415" />
             <source>复制链接</source>
             <translation>Copy link</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="112" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="134" />
             <source>官方 DXVK</source>
             <translation>Official DXVK</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="266" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="288" />
             <source>已下载</source>
             <translation>Downloaded</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="128" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="150" />
             <source>已下载 %1 个</source>
             <translation>%1 downloaded</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="489" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="511" />
             <source>应用</source>
             <translation>Apply</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="136" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="158" />
             <source>强制刷新</source>
             <translation>Force refresh</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="564" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="586" />
             <source>把 %1 从本地缓存删除？
 
 已安装到游戏的 DLL 不受影响；之后想用可随时重新下载。</source>
@@ -1572,57 +1586,57 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
 DLLs already installed into games are unaffected; you can always download it again.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="281" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="303" />
             <source>正在获取版本列表…</source>
             <translation>Fetching the version list…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="290" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="312" />
             <source>点「强制刷新」从官方源获取；已下载的版本在本地，离线也能用。</source>
             <translation>Press "Force refresh" to fetch from the official source; downloaded versions are local and work offline.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="318" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="340" />
             <source>点一个版本卡片，这里显示它的完整更新说明与操作</source>
             <translation>Pick a version card to see its full release notes and actions here</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="415" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="437" />
             <source>直接应用到游戏</source>
             <translation>Apply directly to a game</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="136" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="158" />
             <source>获取中…</source>
             <translation>Fetching…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="129" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="151" />
             <source>还没有下载版本</source>
             <translation>No versions downloaded yet</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="281" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="303" />
             <source>还没有版本列表</source>
             <translation>No version list yet</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="442" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="464" />
             <source>选择游戏…</source>
             <translation>Pick a game…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="387" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="409" />
             <source>重新下载</source>
             <translation>Re-download</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="289" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="311" />
             <source>首次获取需要联网；之后会立即显示本地缓存。</source>
             <translation>The first fetch needs a connection; afterwards the local cache shows up immediately.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="235" />
+            <location filename="dxvk_toolkit/ui/qml/VersionsPage.qml" line="257" />
             <source>（官方未提供说明）</source>
             <translation>(no notes provided upstream)</translation>
         </message>

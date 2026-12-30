@@ -474,6 +474,9 @@ STANDALONE = {
     "已复制到剪贴板": "Copied to the clipboard",
     "已切换到英文": "Switched to English",
     "已切换到中文": "Switched to Chinese",
+    "有未保存的改动": "Unsaved changes",
+    "当前配置文件尚未保存，确定放弃改动并退出吗？":
+        "This configuration file has unsaved changes. Discard them and quit?",
 }
 
 GAME_LIST_MODEL = {

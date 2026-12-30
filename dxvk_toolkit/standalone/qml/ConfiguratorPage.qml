@@ -42,10 +42,9 @@ Item {
     onCatalogueSizeChanged: page.previewDirty = true
 
     Component.onCompleted: {
-        bridge.loadConfig()
-        page.presetList = bridge.listPresets()
-        page.applyDefaultPreview()
-        previewPane.writeEnabled = bridge.hasFile()
+        // Parsing a large reference file takes seconds: load it off the GUI
+        // thread and finish the page setup when configReady arrives.
+        bridge.loadConfigAsync()
     }
 
     // hasFile() is a slot, not a notifying property: a plain binding to it
@@ -53,13 +52,24 @@ Item {
     // preview pane's save button.
     Connections {
         target: bridge
+        function onConfigReady(sourceName) {
+            page.presetList = bridge.listPresets()
+            page.applyDefaultPreview()
+            previewPane.writeEnabled = bridge.hasFile()
+            window.unsavedChanges = bridge.isModified()
+        }
         function onFileOpened(path, name) {
             previewPane.writeEnabled = true
             page.importMessage = ""
+            window.unsavedChanges = bridge.isModified()
         }
         function onPreviewChanged() {
             page.previewDirty = true
             page.refreshPreview()
+            window.unsavedChanges = bridge.isModified()
+        }
+        function onModifiedChanged(modified) {
+            window.unsavedChanges = modified
         }
         function onPresetsChanged() {
             page.presetList = bridge.listPresets()

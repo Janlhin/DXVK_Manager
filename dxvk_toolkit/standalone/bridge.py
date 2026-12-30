@@ -19,7 +19,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QCoreApplication, QObject, Signal, Slot
+from PySide6.QtCore import QCoreApplication, QObject, Qt, QThread, Signal, Slot
 
 from .. import confkit
 from ..confkit import build_conf, build_model, parse_config_values
@@ -104,6 +104,37 @@ def _atomic_write(path: Path, text: str, *, backup: bool = False) -> None:
         raise
 
 
+def _parse_reference(source: Path | None) -> tuple[Any, str]:
+    """Parse a reference dxvk.conf without touching any QObject state.
+
+    Safe to call from a worker thread: the pure core holds a global catalogue
+    cache keyed by language, which is loaded once at startup before any worker
+    runs and never mutated here.
+    """
+    if source is None:
+        return build_model("", source="no reference file"), ""
+    try:
+        text = source.read_text(encoding="utf-8", errors="replace")
+        return build_model(text, source=str(source), path=source), ""
+    except (OSError, ValidationError) as exc:
+        return build_model("", source=f"unreadable reference: {exc}"), str(exc)
+
+
+class _ReferenceLoader(QObject):
+    """Build the option catalogue off the GUI thread."""
+
+    ready = Signal(object, str, str)  # model, source name, error
+
+    def __init__(self, source: Path | None, parent: Any = None) -> None:
+        super().__init__(parent)
+        self._source = source
+
+    @Slot()
+    def run(self) -> None:
+        model, error = _parse_reference(self._source)
+        self.ready.emit(model, self._source.name if self._source else "", error)
+
+
 def configure_catalogue() -> None:
     """Point the pure configuration core at this tool's language and assets.
 
@@ -125,6 +156,8 @@ class ConfiguratorBridge(QObject):
     presetsChanged = Signal()
     languageChanged = Signal(str)         # the new language code
     previewChanged = Signal()             # selections changed outside an option click
+    configReady = Signal(str)             # reference file name loaded asynchronously
+    modifiedChanged = Signal(bool)        # whether the open file has unsaved edits
 
     def __init__(self, parent: Any = None) -> None:
         super().__init__(parent)
@@ -134,6 +167,8 @@ class ConfiguratorBridge(QObject):
         self._path: Path | None = None
         self._values: dict[str, Any] = {}
         self._reference_error: str = ""
+        self._saved_values: dict[str, Any] | None = None
+        self._load_thread: QThread | None = None
 
     def _set_setting(self, key: str, value: Any) -> None:
         """Persist a setting, reporting write errors instead of raising out of a slot."""
@@ -155,9 +190,45 @@ class ConfiguratorBridge(QObject):
     # -- reference catalogue ----------------------------------------------
     @Slot(result=str)
     def loadConfig(self) -> str:
-        """Load the option catalogue from the reference dxvk.conf."""
+        """Load the option catalogue synchronously (used by tests and callers)."""
         source = self._reference_source()
-        self._model = self._build_model(source)
+        model, error = _parse_reference(source)
+        return self._apply_model(model, source.name if source else "", error)
+
+    @Slot()
+    def loadConfigAsync(self) -> None:
+        """Load the option catalogue on a worker thread so startup stays responsive.
+
+        Parsing a large reference dxvk.conf takes seconds; doing it inside
+        Component.onCompleted freezes the window until it finishes. The result
+        is handed back through ``configReady`` on the GUI thread.
+        """
+        if self._load_thread is not None and self._load_thread.isRunning():
+            return
+        source = self._reference_source()
+        thread = QThread(self)
+        loader = _ReferenceLoader(source)
+        loader.moveToThread(thread)
+        thread.started.connect(loader.run)
+        loader.ready.connect(self._on_model_ready, Qt.QueuedConnection)
+        loader.ready.connect(loader.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.finished.connect(self._clear_load_thread)
+        self._load_thread = thread
+        thread.start()
+
+    def _clear_load_thread(self) -> None:
+        if self._load_thread is not None and not self._load_thread.isRunning():
+            self._load_thread = None
+
+    def _on_model_ready(self, model: Any, source_name: str, error: str) -> None:
+        self._apply_model(model, source_name, error)
+        self.configReady.emit(source_name)
+
+    def _apply_model(self, model: Any, source_name: str, error: str) -> str:
+        """Install a parsed catalogue on the GUI thread and refresh the view."""
+        self._model = model
+        self._reference_error = error
         self.config.set_groups(self._model.groups)
         stored = str(settings.get("config_mode") or "simple")
         self.config.apply_filter("", stored if stored in ("simple", "advanced", "full") else "simple")
@@ -173,11 +244,12 @@ class ConfiguratorBridge(QObject):
             else:
                 self.config.apply_values(saved[last])
                 self.previewChanged.emit()
+        self.modifiedChanged.emit(self.isModified())
         self._values = dict(self.config.values)
         count = len(self._model.groups)
         if count:
             self.statusMessage.emit(
-                _tr("共 {} 个选项（{}）").format(count, source.name if source else ""),
+                _tr("共 {} 个选项（{}）").format(count, source_name),
                 "ok",
             )
         else:
@@ -186,18 +258,14 @@ class ConfiguratorBridge(QObject):
             self.statusMessage.emit(
                 _tr("读取失败：{}").format(self._reference_error), "warn"
             )
+        self.modifiedChanged.emit(self.isModified())
         return str(self._model.source_path or "")
 
     def _build_model(self, source: Path | None) -> Any:
         """Parse the reference file into the option model."""
-        if source is None:
-            return build_model("", source="no reference file")
-        try:
-            text = source.read_text(encoding="utf-8", errors="replace")
-            return build_model(text, source=str(source), path=source)
-        except (OSError, ValidationError) as exc:
-            self._reference_error = str(exc)
-            return build_model("", source=f"unreadable reference: {exc}")
+        model, error = _parse_reference(source)
+        self._reference_error = error
+        return model
 
     def _rebuild_model(self) -> None:
         """Rebuild the option list, keeping the live selection.
@@ -257,6 +325,7 @@ class ConfiguratorBridge(QObject):
         if isinstance(saved, dict) and isinstance(saved.get(str(target)), dict):
             values = dict(saved[str(target)])
         self._path = target
+        self._saved_values = dict(self.config.values)
         self._values = values
         self.config.apply_values(values)
         self._persist_values()
@@ -264,6 +333,7 @@ class ConfiguratorBridge(QObject):
         self._set_setting("last_dir", str(target.parent))
         self.fileOpened.emit(str(target), target.name)
         self.previewChanged.emit()
+        self.modifiedChanged.emit(self.isModified())
         summary = _tr("已从 {} 导入 {} 个选项").format(target.name, len(values))
         if unknown:
             summary += _tr("，另有 {} 个选项不在参考文件里（已忽略）").format(len(unknown))
@@ -279,6 +349,32 @@ class ConfiguratorBridge(QObject):
     def hasFile(self) -> bool:
         return self._path is not None
 
+    @Slot(result=bool)
+    def isModified(self) -> bool:
+        """True when selections changed since the file was opened or saved.
+
+        Comparing selections rather than raw text avoids false positives from
+        the generated header/comment formatting, while still catching every
+        option edit, preset application or clear.
+        """
+        if self._path is None or self._saved_values is None:
+            return False
+        return self.config.values != self._saved_values
+
+    @Slot(result=bool)
+    def confirmDiscardChanges(self) -> bool:
+        """Ask the user whether to discard unsaved edits when closing."""
+        from PySide6.QtWidgets import QMessageBox
+
+        choice = QMessageBox.question(
+            None,
+            _tr("有未保存的改动"),
+            _tr("当前配置文件尚未保存，确定放弃改动并退出吗？"),
+            QMessageBox.Discard | QMessageBox.Cancel,
+            QMessageBox.Cancel,
+        )
+        return choice == QMessageBox.Discard
+
     @Slot(result=str)
     def saveFile(self) -> str:
         """Write the generated text back to the open file."""
@@ -291,6 +387,8 @@ class ConfiguratorBridge(QObject):
         except (OSError, ValidationError) as exc:
             self.statusMessage.emit(_tr("写入失败：{}").format(exc), "error")
             return ""
+        self._saved_values = dict(self.config.values)
+        self.modifiedChanged.emit(False)
         self.statusMessage.emit(_tr("已写入 {}").format(target), "ok")
         return str(target)
 
@@ -312,6 +410,9 @@ class ConfiguratorBridge(QObject):
         except (OSError, ValidationError) as exc:
             self.statusMessage.emit(_tr("写入失败：{}").format(exc), "error")
             return ""
+        if self._path is not None and path == self._path:
+            self._saved_values = dict(self.config.values)
+            self.modifiedChanged.emit(False)
         self._set_setting("last_dir", str(path.parent))
         self.statusMessage.emit(_tr("已导出到 {}").format(path), "ok")
         return str(path)
@@ -334,6 +435,7 @@ class ConfiguratorBridge(QObject):
     def setOption(self, key: str, enabled: bool, value: str) -> None:
         self.config.set_option(key, enabled, value)
         self._persist_values()
+        self.modifiedChanged.emit(self.isModified())
 
     @Slot(str)
     def toggleSection(self, label: str) -> None:
@@ -369,6 +471,7 @@ class ConfiguratorBridge(QObject):
         self.config.resetOption(key)
         self._persist_values()
         self.previewChanged.emit()
+        self.modifiedChanged.emit(self.isModified())
         self.statusMessage.emit(_tr("已还原：{}").format(key), "info")
 
     @Slot()
@@ -377,6 +480,7 @@ class ConfiguratorBridge(QObject):
         self.config.apply_values({})
         self._persist_values()
         self.previewChanged.emit()
+        self.modifiedChanged.emit(self.isModified())
 
     # -- presets ----------------------------------------------------------
     @Slot(result=list)
@@ -407,6 +511,7 @@ class ConfiguratorBridge(QObject):
         self.config.apply_filter(*self.config.current_filter())
         self._persist_values()
         self.previewChanged.emit()
+        self.modifiedChanged.emit(self.isModified())
         return applied
 
     @Slot(str)
@@ -444,6 +549,7 @@ class ConfiguratorBridge(QObject):
         self._rebuild_model()
         self.languageChanged.emit(code)
         self.previewChanged.emit()
+        self.modifiedChanged.emit(self.isModified())
         self.statusMessage.emit(
             _tr("已切换到英文") if code == "en" else _tr("已切换到中文"),
             "ok",
