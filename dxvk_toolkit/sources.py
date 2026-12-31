@@ -750,7 +750,10 @@ def download_release(
             try:
                 shutil.rmtree(old)
             except OSError as exc:
-                raise net.NetworkError(f"could not remove old version folder {old}: {exc}") from exc
+                # The new version is already installed at this point; a
+                # leftover .old is a cosmetic nuisance (it is also swept away
+                # before the next install), not a failure of the install.
+                log.warning("could not remove old version folder %s: %s", old, exc)
         else:
             try:
                 os.replace(staging, target)
