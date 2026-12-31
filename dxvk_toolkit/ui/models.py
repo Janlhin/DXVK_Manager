@@ -59,8 +59,17 @@ class GameListModel(QAbstractListModel):
         self._dxtk = "all"          # all | patched | clean
         self._grouped = False       # the "all" view is split by DXVK state
         saved = str(settings.get("games_sort") or "name:asc").split(":")
-        self._sort_key = saved[0]
-        self._sort_desc = len(saved) > 1 and saved[1] == "desc"
+        valid_keys = ("name", "platform", "direct3d", "arch", "dxtk")
+        self._sort_key = saved[0] if saved[0] in valid_keys else "name"
+        direction = saved[1] if len(saved) > 1 else "asc"
+        self._sort_desc = direction == "desc"
+        if self._sort_key != saved[0] or direction not in ("asc", "desc"):
+            # Clean persisted invalid values so they do not get written back
+            # unchanged on the next sort click (§33.10).
+            settings.set(
+                "games_sort",
+                f"{self._sort_key}:{'desc' if self._sort_desc else 'asc'}",
+            )
 
     # -- Qt API ----------------------------------------------------------
     def roleNames(self) -> dict[int, bytes]:  # noqa: N802 - Qt naming
@@ -387,8 +396,9 @@ class GameListModel(QAbstractListModel):
         if visible >= 0:
             model_index = self.index(visible, 0)
             self.dataChanged.emit(model_index, model_index)
-        if self._search:
-            # A Chinese query may now match this game.
+        if self._search or self._sort_key == "name":
+            # A Chinese query may now match this game, and the name sort uses
+            # nameZh as its key so the row has to move to its new position.
             self.beginResetModel()
             self._apply_filter()
             self.endResetModel()

@@ -17,6 +17,9 @@ ApplicationWindow {
     property bool busy: false
     property string statusText: qsTr("就绪")
     property string statusKind: "info"
+    // Last config target the editor actually switched to; name-only refreshes
+    // carry the same key and must not kick the user back to the config page.
+    property string lastConfigTarget: ""
 
     readonly property var pages: [
         { label: qsTr("游戏库"), hint: qsTr("扫描并管理游戏") },
@@ -35,8 +38,9 @@ ApplicationWindow {
         // A game-specific config target (set from the detail dialog or the
         // picker on the config page) brings the config editor to the front.
         function onConfigTargetChanged(key, name) {
-            if (key !== "")
+            if (key !== "" && window.lastConfigTarget !== key)
                 window.currentPage = 2
+            window.lastConfigTarget = key
         }
     }
 
@@ -83,6 +87,32 @@ ApplicationWindow {
                             delegate: Item {
                                 width: tabLabel.implicitWidth + 30
                                 height: tabRow.height
+                                activeFocusOnTab: true
+                                focus: window.currentPage === index
+
+                                // Keyboard navigation: Tab reaches the active
+                                // tab, Left/Right move between tabs, Enter/Space
+                                // activate the focused one.
+                                onFocusChanged: if (focus && window.currentPage !== index)
+                                    window.currentPage = index
+                                Keys.onLeftPressed: {
+                                    var prev = (index - 1 + window.pages.length) % window.pages.length
+                                    window.currentPage = prev
+                                    tabRepeater.itemAt(prev).forceActiveFocus()
+                                }
+                                Keys.onRightPressed: {
+                                    var next = (index + 1) % window.pages.length
+                                    window.currentPage = next
+                                    tabRepeater.itemAt(next).forceActiveFocus()
+                                }
+                                Keys.onReturnPressed: window.currentPage = index
+                                Keys.onEnterPressed: window.currentPage = index
+                                Keys.onPressed: function (event) {
+                                    if (event.key === Qt.Key_Space) {
+                                        window.currentPage = index
+                                        event.accepted = true
+                                    }
+                                }
 
                                 Rectangle {
                                     anchors.fill: parent

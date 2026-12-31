@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import os
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -10,6 +13,9 @@ from ... import covers, fingerprint, installer, steam
 from ...paths import settings
 from ...util import log
 from .base import BridgeService
+
+# Serializes writes to steam-names.json across name lookups.
+_NAMES_LOCK = threading.Lock()
 
 
 class LibraryService(BridgeService):
@@ -20,7 +26,8 @@ class LibraryService(BridgeService):
 
     # -- scanning --------------------------------------------------------
     def scan_games(self) -> None:
-        self._set_busy(True)
+        if not self._claim("scan", "all"):
+            return
         self._status(self.tr("正在扫描游戏库…"), "info")
         manual = list(settings.get("manual_games") or [])
         extra = list(settings.get("steam_extra_libraries") or [])
@@ -33,7 +40,7 @@ class LibraryService(BridgeService):
                     continue
                 try:
                     game = steam.Game.from_dict(entry)
-                except ValueError as exc:
+                except (ValueError, TypeError) as exc:
                     log.warning("skipping invalid manual game entry: %s", exc)
                     continue
                 if game.key not in known:
@@ -53,9 +60,15 @@ class LibraryService(BridgeService):
                 statuses.append((game.key, status))
             return found, statuses
 
+        def finish(_result: Any = None) -> None:
+            self._release("scan", "all")
+
         def done(
             result: tuple[list[steam.Game], list[tuple[str, installer.GameStatus]]]
         ) -> None:
+            finish()
+            if self._cancel.is_set():
+                return
             games, statuses = result
             self._host._games = {game.key: game for game in games}
             self._host._urls = {game.key: covers.source_urls(game) for game in games}
@@ -65,33 +78,38 @@ class LibraryService(BridgeService):
             self._status(self.tr("发现 {} 款游戏").format(len(games)), "ok")
             self._start_bulk_detection(games)
             self._start_name_lookup(games)
-            self._set_busy(False)
 
-        self._submit(work, done, self.tr("扫描游戏库失败"))
+        self._submit(work, done, self.tr("扫描游戏库失败"), on_error=finish)
 
     def add_manual_game(self) -> None:
         """Ask for a folder and add it to the manual library."""
-        from PySide6.QtWidgets import QFileDialog
+        if not self._claim("scan", "all"):
+            self._status(self.tr("正在扫描游戏库，请稍后再试"), "warn")
+            return
+        try:
+            from PySide6.QtWidgets import QFileDialog
 
-        folder = QFileDialog.getExistingDirectory(None, self.tr("选择游戏目录（包含游戏 exe）"))
-        if not folder:
-            return
-        entries = list(settings.get("manual_games") or [])
-        game = steam.game_from_folder(folder)
-        existing: set[str] = set()
-        for entry in entries:
-            if not isinstance(entry, dict):
-                continue
-            try:
-                existing.add(steam.Game.from_dict(entry).key)
-            except ValueError:
-                continue  # an unreadable legacy record is replaced below
-        if game.key in existing:
-            self._status(self.tr("该目录已在列表中"), "warn")
-            return
-        entries.append(game.to_dict())
-        settings.set("manual_games", entries)
-        self._status(self.tr("已添加 {}").format(game.name), "ok")
+            folder = QFileDialog.getExistingDirectory(None, self.tr("选择游戏目录（包含游戏 exe）"))
+            if not folder:
+                return
+            entries = list(settings.get("manual_games") or [])
+            game = steam.game_from_folder(folder)
+            existing: set[str] = set()
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                try:
+                    existing.add(steam.Game.from_dict(entry).key)
+                except (ValueError, TypeError):
+                    continue  # an unreadable legacy record is replaced below
+            if game.key in existing:
+                self._status(self.tr("该目录已在列表中"), "warn")
+                return
+            entries.append(game.to_dict())
+            settings.set("manual_games", entries)
+            self._status(self.tr("已添加 {}").format(game.name), "ok")
+        finally:
+            self._release("scan", "all")
         self._host.scanGames()
 
     def detect_game(self, key: str) -> None:
@@ -108,6 +126,8 @@ class LibraryService(BridgeService):
             return
 
         def work() -> dict[str, str]:
+            if self._cancel.is_set():
+                return {}
             info = steam.describe_game(game.install_dir, persist=False)
             steam.flush_detect_cache()
             return info
@@ -213,7 +233,6 @@ class LibraryService(BridgeService):
         if game is None:
             self._status(self.tr("请先选择一款游戏"), "warn")
             return
-        self._set_busy(True)
 
         def work() -> Any:
             installer.invalidate(game.install_dir)
@@ -223,7 +242,6 @@ class LibraryService(BridgeService):
             message = self.tr("已移除 {} 个文件").format(len(removed))
             self._status(message, "ok")
             self.refresh_one(game)
-            self._set_busy(False)
 
         self._submit(work, done, self.tr("移除失败"))
 
@@ -233,14 +251,12 @@ class LibraryService(BridgeService):
         game = self._host._games.get(key)
         if game is None:
             return
-        self._set_busy(True)
 
         def work() -> Any:
             return self._fingerprint_payload(game.install_dir)
 
         def done(payload: Any) -> None:
             self._host.fingerprintReady.emit(key, payload)
-            self._set_busy(False)
 
         self._submit(work, done, self.tr("指纹识别失败"))
 
@@ -250,7 +266,6 @@ class LibraryService(BridgeService):
         if game is None:
             self._status(self.tr("请先选择一款游戏"), "warn")
             return
-        self._set_busy(True)
 
         def work() -> Any:
             installer.invalidate(game.install_dir)
@@ -260,7 +275,6 @@ class LibraryService(BridgeService):
             message, _backed = result
             self._status(message, "ok")
             self.refresh_one(game)
-            self._set_busy(False)
 
         self._submit(work, done, self.tr("接管失败"))
 
@@ -298,7 +312,6 @@ class LibraryService(BridgeService):
         if game is None:
             self._status(self.tr("请先选择一款游戏"), "warn")
             return
-        self._set_busy(True)
 
         def work() -> Any:
             installer.invalidate(game.install_dir)
@@ -307,7 +320,6 @@ class LibraryService(BridgeService):
         def done(result: Any) -> None:
             self._status(result.message, "ok" if result.success else "error")
             self.refresh_one(game)
-            self._set_busy(False)
 
         self._submit(work, done, self.tr("安装失败"))
 
@@ -315,7 +327,6 @@ class LibraryService(BridgeService):
         game = self._host._games.get(key)
         if game is None:
             return
-        self._set_busy(True)
 
         def work() -> Any:
             installer.invalidate(game.install_dir)
@@ -324,7 +335,6 @@ class LibraryService(BridgeService):
         def done(result: Any) -> None:
             self._status(result.message, "ok" if result.success else "warn")
             self.refresh_one(game)
-            self._set_busy(False)
 
         self._submit(work, done, self.tr("还原失败"))
 
@@ -344,13 +354,31 @@ class LibraryService(BridgeService):
         self._submit(work, lambda item: self._host._apply_statuses([item]), None, quiet=True)
 
     # -- helpers used after a scan ----------------------------------------
+    @staticmethod
+    def _save_names(names: dict[str, str]) -> None:
+        """Atomically persist the localized-name cache under a lock."""
+        with _NAMES_LOCK:
+            steam._NAMES = dict(names)
+            target = steam._names_file()
+            tmp = target.with_name(target.name + ".tmp")
+            try:
+                tmp.write_text(
+                    json.dumps(names, ensure_ascii=False, indent=1), encoding="utf-8"
+                )
+                os.replace(tmp, target)
+            except OSError as exc:
+                log.debug("could not save localized names: %s", exc)
+
     def _start_name_lookup(self, games: Any) -> None:
         """Attach Chinese store names so the search box understands them.
 
         Names are fetched once per game and cached on disk; games already in
-        the cache are applied straight away without touching the network.
+        the cache are applied straight away without touching the network. The
+        shared cancel token stops the loop promptly on shutdown.
         """
-        cached = steam.load_names()
+        cancel = self._cancel
+        with _NAMES_LOCK:
+            cached = dict(steam.load_names())
         missing = []
         for game in games:
             appid = str(game.appid or "")
@@ -361,29 +389,38 @@ class LibraryService(BridgeService):
                 self._host.nameZhReady.emit(game.key, name)
             else:
                 missing.append((game, appid))
-        if not missing:
+        if not missing or cancel.is_set():
             return
 
         def work() -> int:
-            names = steam.load_names()
+            with _NAMES_LOCK:
+                names = dict(steam.load_names())
             done = 0
             for index, (game, appid) in enumerate(missing):
-                name = steam.fetch_chinese_name(appid)
+                if cancel.is_set():
+                    break
+                name = steam.fetch_chinese_name(appid, timeout=3.0)
+                if cancel.is_set():
+                    break
                 if name:
                     names[appid] = name
                     self._host.nameZhReady.emit(game.key, name)
                     done += 1
                 if index % 10 == 9:
-                    steam.save_names()          # keep progress if we stop early
+                    self._save_names(names)     # keep progress if we stop early
                     self._status(
                         self.tr("正在补齐中文名 {}/{}").format(index + 1, len(missing)), "muted"
                     )
-                time.sleep(0.12)                # the store rate limits bursts
-            steam.save_names()
+                # Poll the cancel token in short slices instead of one sleep.
+                for _ in range(12):
+                    if cancel.is_set():
+                        break
+                    time.sleep(0.01)
+            self._save_names(names)
             return done
 
         def finished(count: Any) -> None:
-            if count:
+            if count and not cancel.is_set():
                 self._status(self.tr("已补齐 {} 个中文名").format(count), "ok")
 
         self._submit(work, finished, None, quiet=True, pool=self._host._jobs.name_pool)
@@ -393,8 +430,10 @@ class LibraryService(BridgeService):
 
         Results are cached on disk keyed by the folder timestamp, so this is a
         one-off cost per game; the visible-range requests only exist to make
-        the first screen instant.
+        the first screen instant. Each game participates in the shared
+        ``detect`` claim so single-game and bulk identification never race.
         """
+        cancel = self._cancel
         pending = [
             game
             for game in games
@@ -406,21 +445,29 @@ class LibraryService(BridgeService):
         def work() -> int:
             done = 0
             for game in pending:
+                if cancel.is_set():
+                    break
+                if not self._claim("detect", game.key):
+                    continue
                 try:
                     info = steam.describe_game(game.install_dir, persist=False)
+                    if cancel.is_set():
+                        break
+                    # The signal is queued to the interface thread, so the model
+                    # is only ever touched from there.
+                    self._host.detected.emit(game.key,
+                                             str(info.get("direct3d") or "") or "Unknown",
+                                             str(info.get("arch") or "") or "—")
+                    done += 1
                 except Exception as exc:  # noqa: BLE001
                     log.debug("detection failed for %s: %s", game.install_dir, exc)
-                    continue
-                # The signal is queued to the interface thread, so the model
-                # is only ever touched from there.
-                self._host.detected.emit(game.key,
-                                         str(info.get("direct3d") or "") or "Unknown",
-                                         str(info.get("arch") or "") or "—")
-                done += 1
+                finally:
+                    self._release("detect", game.key)
             steam.flush_detect_cache()
             return done
 
         def finished(count: Any) -> None:
-            self._status(self.tr("已识别 {} 款游戏的 Direct3D 版本").format(count), "ok")
+            if count and not cancel.is_set():
+                self._status(self.tr("已识别 {} 款游戏的 Direct3D 版本").format(count), "ok")
 
         self._submit(work, finished, None, quiet=True, pool=self._host._jobs.detect_pool)

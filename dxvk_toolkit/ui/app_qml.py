@@ -91,20 +91,26 @@ def run(argv: list[str] | None = None) -> int:
     global _engine
     _engine = engine
     bridge = Bridge()
-    context = engine.rootContext()
-    context.setContextProperty("bridge", bridge)
-    context.setContextProperty("gameModel", bridge.model)
-    context.setContextProperty("configModel", bridge.config)
-    engine.addImportPath(str(QML_DIR))
-
-    engine.load(QUrl.fromLocalFile(str(QML_DIR / "main.qml")))
-    if not engine.rootObjects():
-        log.error("QML failed to load from %s", QML_DIR)
-        return 1
     try:
+        context = engine.rootContext()
+        context.setContextProperty("bridge", bridge)
+        context.setContextProperty("gameModel", bridge.model)
+        context.setContextProperty("configModel", bridge.config)
+        engine.addImportPath(str(QML_DIR))
+
+        engine.load(QUrl.fromLocalFile(str(QML_DIR / "main.qml")))
+        if not engine.rootObjects():
+            log.error("QML failed to load from %s", QML_DIR)
+            return 1
         return app.exec()
     finally:
         bridge.shutdown()
+        # The engine is a module global: leaving it alive past app's
+        # destructor violates "QApplication dies last" (§33.4). Detach the
+        # root objects first so they are destroyed with the engine.
+        for root in engine.rootObjects():
+            root.setParent(None)
+        _engine = None
 
 
 __all__ = ["run", "QML_DIR"]
