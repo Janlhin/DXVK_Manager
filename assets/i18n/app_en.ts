@@ -3,273 +3,299 @@
     <context>
         <name>Bridge</name>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="111" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="154" />
             <source>DXVK Wiki（文档）</source>
             <translation>DXVK Wiki (documentation)</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="112" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="155" />
             <source>DXVK 发布页</source>
             <translation>DXVK releases page</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="110" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="153" />
             <source>DXVK 官方仓库</source>
             <translation>DXVK official repository</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="130" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="173" />
             <source>Ph42oN 维护</source>
             <translation>maintained by Ph42oN</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="158" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="201" />
             <source>Python Imaging Library 社区</source>
             <translation>Python Imaging Library community</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="123" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="166" />
             <source>doitsujin 及贡献者</source>
             <translation>doitsujin and contributors</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="113" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="156" />
             <source>dxvk.conf 原文</source>
             <translation>Original dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="100" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="122" />
             <source>{} 下载完成</source>
             <translation>{} downloaded</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="121" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="144" />
             <source>{} 不在本地，无需删除</source>
             <translation>{} is not stored locally, nothing to delete</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="108" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="94" />
+            <source>{} 已在下载中</source>
+            <translation>{} is already downloading</translation>
+        </message>
+        <message>
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="131" />
             <source>下载失败</source>
             <translation>Download failed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="57" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="89" />
             <source>下载源：{}</source>
             <translation>Download source: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="45" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="76" />
             <source>仅官方 GitHub</source>
             <translation>Official GitHub only</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="53" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="55" />
             <source>共 {} 个选项（{}）</source>
             <translation>{} options ({})</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="266" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="285" />
             <source>内置预设不能覆盖，请换一个名字</source>
             <translation>Built-in presets cannot be overwritten - please pick another name</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="136" />
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="165" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="150" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="179" />
             <source>写入失败：{}</source>
             <translation>Failed to write: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="134" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="156" />
             <source>删除失败</source>
             <translation>Delete failed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="139" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="182" />
             <source>功能蓝本：Steam 库扫描、版本管理、DLL 备份与还原。本项目为其 Python 重写。</source>
             <translation>Functional blueprint: Steam library scan, version management, DLL backup and restore. This project is a Python rewrite of it.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="146" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="189" />
             <source>功能蓝本：从 dxvk.conf 生成配置界面。本项目独立实现，未复制其代码。</source>
             <translation>Functional blueprint: a configuration UI generated from dxvk.conf. Implemented independently; no code was copied.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="65" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="78" />
             <source>发现 {} 款游戏</source>
             <translation>Found {} games</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="48" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="79" />
             <source>只用镜像 {}</source>
             <translation>Mirror only: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="173" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="216" />
             <source>各自条款</source>
             <translation>their respective terms</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="312" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="324" />
             <source>安装失败</source>
             <translation>Install failed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="106" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="108" />
             <source>导入 dxvk.conf</source>
             <translation>Import dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="129" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="126" />
+            <source>导入失败：{}</source>
+            <translation>Import failed: {}</translation>
+        </message>
+        <message>
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="117" />
+            <source>导入失败：文件超过 {} 字节上限</source>
+            <translation>Import failed: the file exceeds the {} byte limit</translation>
+        </message>
+        <message>
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="143" />
             <source>导出 dxvk.conf</source>
             <translation>Export dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="174" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="217" />
             <source>封面图、发布版本列表、版本列表兜底、可选的兼容性信息。</source>
             <translation>Cover art, release listings, version list fallback, optional compatibility info.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="118" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="132" />
             <source>已从 {} 导入 {} 个选项</source>
             <translation>Imported {} options from {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="269" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="288" />
             <source>已保存预设「{}」</source>
             <translation>Saved preset "{}"</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="167" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="181" />
             <source>已写入 {}</source>
             <translation>Written to {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="126" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="149" />
             <source>已删除 {}</source>
             <translation>Deleted {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="198" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="241" />
             <source>已复制到剪贴板</source>
             <translation>Copied to the clipboard</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="139" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="153" />
             <source>已导出到 {}</source>
             <translation>Exported to {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="94" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="146" />
+            <source>已拒绝打开不安全的链接</source>
+            <translation>Refused to open an unsafe link</translation>
+        </message>
+        <message>
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="110" />
             <source>已添加 {}</source>
             <translation>Added {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="170" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="193" />
             <source>已清理 {} 个缓存版本</source>
             <translation>Cleared {} cached versions</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="190" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="213" />
             <source>已清理 {} 条失效的安装记录</source>
             <translation>Removed {} stale install records</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="223" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="242" />
             <source>已移除 {} 个文件</source>
             <translation>Removed {} files</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="69" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="78" />
             <source>已获取 {} 个版本</source>
             <translation>Fetched {} versions</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="387" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="424" />
             <source>已补齐 {} 个中文名</source>
             <translation>Fetched {} Chinese names</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="424" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="471" />
             <source>已识别 {} 款游戏的 Direct3D 版本</source>
             <translation>Detected the Direct3D version of {} games</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="93" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="95" />
             <source>已还原：{}</source>
             <translation>Restored: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="132" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="175" />
             <source>带 async 补丁的 DXVK 分支，作为可选下载来源。</source>
             <translation>DXVK fork carrying the async patch, offered as an optional download source.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="70" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="82" />
             <source>扫描游戏库失败</source>
             <translation>Failed to scan the game library</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="89" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="108" />
             <source>找不到版本 {}</source>
             <translation>Version {} not found</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="159" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="173" />
             <source>找不到这款游戏，请先扫描游戏库</source>
             <translation>Game not found; scan the game library first</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="35" />
-            <source>找到本地代理 {}，已切换为自定义代理</source>
-            <translation>Found a local proxy at {}; switched to the custom proxy</translation>
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="63" />
+            <source>找到本地代理 {}，请在设置中确认后使用</source>
+            <translation>Found a local proxy at {}; confirm it in Settings to use it</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="245" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="261" />
             <source>指纹识别失败</source>
             <translation>Fingerprinting failed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="265" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="279" />
             <source>接管失败</source>
             <translation>Adoption failed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/facade.py" line="445" />
+            <location filename="dxvk_toolkit/ui/bridge/facade.py" line="392" />
+            <location filename="dxvk_toolkit/ui/bridge/facade.py" line="467" />
             <source>操作失败</source>
             <translation>Operation failed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="171" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="214" />
             <source>数据与网络来源</source>
             <translation>Data and network sources</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="160" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="203" />
             <source>旧版封面缩略图使用；QML 版已能自行缩放，仅在命令行路径仍会用到。</source>
             <translation>Used by the legacy cover thumbnails; the QML UI scales images itself, only the command-line path still uses it.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="51" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="53" />
             <source>未找到参考文件</source>
             <translation>reference file not found</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="125" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="168" />
             <source>本工具下载并安装它的发布版本；选项说明来自其 dxvk.conf。</source>
             <translation>This tool downloads and installs its releases; the option descriptions come from its dxvk.conf.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="52" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="61" />
             <source>正在强制刷新版本列表…</source>
             <translation>Force-refreshing the version list…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="24" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="31" />
             <source>正在扫描游戏库…</source>
             <translation>Scanning the game library…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="379" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="87" />
+            <source>正在扫描游戏库，请稍后再试</source>
+            <translation>Scanning the game library; please try again later</translation>
+        </message>
+        <message>
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="412" />
             <source>正在补齐中文名 {}/{}</source>
             <translation>Fetching Chinese names {}/{}</translation>
         </message>
@@ -279,127 +305,122 @@
             <translation>Loading dxvk.conf options…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="173" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="196" />
             <source>没有可清理的缓存版本</source>
             <translation>No cache versions to clear</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="37" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="66" />
             <source>没有在常见端口上发现本地代理</source>
             <translation>No local proxy found on the usual ports</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="193" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="216" />
             <source>没有失效的安装记录</source>
             <translation>No stale install records</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="178" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="200" />
             <source>清理缓存失败</source>
             <translation>Cache cleanup failed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="197" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="219" />
             <source>清理记录失败</source>
             <translation>Record cleanup failed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="153" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="196" />
             <source>界面框架（QML / Qt Quick）。</source>
             <translation>UI framework (QML / Qt Quick).</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="49" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="58" />
             <source>离线模式：使用本地版本缓存</source>
             <translation>Offline: using the local version cache</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="47" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="56" />
             <source>离线模式：本地还没有版本缓存</source>
             <translation>Offline: no local version cache yet</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="228" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="246" />
             <source>移除失败</source>
             <translation>Removal failed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="44" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="75" />
             <source>自动（优先官方，失败走镜像）</source>
             <translation>Auto (official first, mirrors on failure)</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="72" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="80" />
             <source>获取版本列表失败</source>
             <translation>Failed to fetch the version list</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="131" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="151" />
             <source>识别 Direct3D 版本失败</source>
             <translation>Failed to detect the Direct3D version</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="90" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="106" />
             <source>该目录已在列表中</source>
             <translation>That folder is already in the list</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="214" />
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="251" />
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="299" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="234" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="267" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="313" />
             <source>请先选择一款游戏</source>
             <translation>Select a game first</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="113" />
-            <source>读取失败：{}</source>
-            <translation>Failed to read: {}</translation>
-        </message>
-        <message>
-            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="156" />
+            <location filename="dxvk_toolkit/ui/bridge/versions.py" line="177" />
             <source>读取缓存统计失败</source>
             <translation>Failed to read cache statistics</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="57" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="59" />
             <source>载入配置选项失败</source>
             <translation>Failed to load the config options</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="167" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="210" />
             <source>运行环境。</source>
             <translation>Runtime.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="329" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="339" />
             <source>还原失败</source>
             <translation>Restore failed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="71" />
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="102" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="73" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="104" />
             <source>还没有载入参考文件</source>
             <translation>No reference file loaded yet</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/library.py" line="76" />
+            <location filename="dxvk_toolkit/ui/bridge/library.py" line="92" />
             <source>选择游戏目录（包含游戏 exe）</source>
             <translation>Choose the game folder (containing the game exe)</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="131" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="174" />
             <source>随项目</source>
             <translation>follows the project</translation>
         </message>
         <message>
             <location filename="dxvk_toolkit/ui/bridge/config.py" line="23" />
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="182" />
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="306" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="198" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="325" />
             <source>默认配置</source>
             <translation>Default configuration</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/config.py" line="120" />
+            <location filename="dxvk_toolkit/ui/bridge/config.py" line="134" />
             <source>，另有 {} 个选项不在参考文件里（已忽略）</source>
             <translation>; another {} options are not in the reference file (ignored)</translation>
         </message>
@@ -1022,23 +1043,23 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
             <translation>itch.io</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/models.py" line="408" />
+            <location filename="dxvk_toolkit/ui/models.py" line="418" />
             <source>全部</source>
             <translation>All</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/models.py" line="542" />
+            <location filename="dxvk_toolkit/ui/models.py" line="552" />
             <source>可还原</source>
             <translation>Restorable</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/models.py" line="325" />
+            <location filename="dxvk_toolkit/ui/models.py" line="334" />
             <source>已装 DXVK</source>
             <translation>DXVK installed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/models.py" line="326" />
-            <location filename="dxvk_toolkit/ui/models.py" line="540" />
+            <location filename="dxvk_toolkit/ui/models.py" line="335" />
+            <location filename="dxvk_toolkit/ui/models.py" line="550" />
             <source>已装·未接管</source>
             <translation>Installed · unmanaged</translation>
         </message>
@@ -1047,21 +1068,21 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
             <translation>Manual</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/models.py" line="327" />
-            <location filename="dxvk_toolkit/ui/models.py" line="467" />
-            <location filename="dxvk_toolkit/ui/models.py" line="534" />
-            <location filename="dxvk_toolkit/ui/models.py" line="543" />
+            <location filename="dxvk_toolkit/ui/models.py" line="336" />
+            <location filename="dxvk_toolkit/ui/models.py" line="477" />
+            <location filename="dxvk_toolkit/ui/models.py" line="544" />
+            <location filename="dxvk_toolkit/ui/models.py" line="553" />
             <source>未安装</source>
             <translation>Not installed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/models.py" line="465" />
-            <location filename="dxvk_toolkit/ui/models.py" line="466" />
+            <location filename="dxvk_toolkit/ui/models.py" line="475" />
+            <location filename="dxvk_toolkit/ui/models.py" line="476" />
             <source>未知</source>
             <translation>Unknown</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/models.py" line="532" />
+            <location filename="dxvk_toolkit/ui/models.py" line="542" />
             <source>目录缺失</source>
             <translation>Folder missing</translation>
         </message>
@@ -1166,19 +1187,19 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
     <context>
         <name>SettingsPage</name>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="637" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="636" />
             <source>DXVK Version Manager · Python edition v%1
 界面：PySide6 + QML（Qt Quick）；核心逻辑为与界面无关的纯 Python 标准库实现。中文选项说明由本项目翻译，英文原文来自 DXVK 的 dxvk.conf。</source>
             <translation>DXVK Version Manager · Python edition v%1
 UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library implementation independent of the UI. The Chinese option descriptions are translated by this project; the English originals come from DXVK's dxvk.conf.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="461" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="460" />
             <source>dxvk 缓存 %1（%2 个版本） · gplasync 缓存 %3（%4 个版本） · 失效安装记录 %5 条</source>
             <translation>dxvk cache %1 (%2 versions) · gplasync cache %3 (%4 versions) · %5 stale install records</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="269" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="268" />
             <source>下载源</source>
             <translation>Download source</translation>
         </message>
@@ -1188,52 +1209,52 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
             <translation>Proxy</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="634" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="633" />
             <source>关于</source>
             <translation>About</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="411" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="410" />
             <source>切换界面文字立即生效，无需重启；选项说明的语言独立设置，互不影响。</source>
             <translation>Switches the UI text immediately; no restart needed. The option-description language is set separately and is unaffected.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="786" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="785" />
             <source>取消</source>
             <translation>Cancel</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="453" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="452" />
             <source>存储与清理</source>
             <translation>Storage &amp; cleanup</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="297" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="296" />
             <source>官方源被墙时自动改用镜像</source>
             <translation>Falls back to mirrors automatically when the official source is unreachable</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="501" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="500" />
             <source>官方资源</source>
             <translation>Official resources</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="358" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="357" />
             <source>导出的 dxvk.conf</source>
             <translation>Exported dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="774" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="773" />
             <source>将删除 %1 个版本，共 %2。正在被游戏使用的版本会保留。</source>
             <translation>%1 versions (%2) will be deleted. Versions in use by games are kept.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="432" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="431" />
             <source>已下载的版本放在这里；游戏目录只会出现 DXVK 的 DLL 和安装时生成的 .bkp 备份。</source>
             <translation>Downloaded versions live here; a game folder only ever shows the DXVK DLLs and the .bkp backups created on install.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="370" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="369" />
             <source>开启后每个选项上方会写入中文说明（与原版工具一致）；关闭则只输出选项本身。预览与导出使用同一份内容。</source>
             <translation>When on, each option gets a comment above it (like the original tool); when off, only the options are written. Preview and export share the same content.</translation>
         </message>
@@ -1243,7 +1264,7 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
             <translation>When on, the app makes no network requests: version lists and covers come from local content only, and downloads report that offline mode is on.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="436" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="435" />
             <source>打开数据目录</source>
             <translation>Open data folder</translation>
         </message>
@@ -1253,77 +1274,77 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
             <translation>Detect local proxy</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="424" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="423" />
             <source>数据目录</source>
             <translation>Data folder</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="706" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="705" />
             <source>未找到第三方声明文件。</source>
             <translation>The third-party notices file was not found.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="547" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="546" />
             <source>查看完整第三方声明</source>
             <translation>View full third-party notices</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="773" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="772" />
             <source>没有可清理的版本——其余版本正被游戏使用，会保留。</source>
             <translation>Nothing to clear - the remaining versions are in use by games and will be kept.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="310" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="309" />
             <source>测试中…</source>
             <translation>Testing…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="307" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="306" />
             <source>测试连接</source>
             <translation>Test connection</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="486" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="485" />
             <source>清理失效安装记录</source>
             <translation>Prune stale install records</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="792" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="791" />
             <source>清空</source>
             <translation>Clear</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="478" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="477" />
             <source>清空 dxvk 缓存</source>
             <translation>Clear dxvk cache</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="750" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="749" />
             <source>清空 dxvk 缓存？</source>
             <translation>Clear the dxvk cache?</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="482" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="481" />
             <source>清空 gplasync 缓存</source>
             <translation>Clear gplasync cache</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="750" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="749" />
             <source>清空 gplasync 缓存？</source>
             <translation>Clear the gplasync cache?</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="469" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="468" />
             <source>清空缓存会保留正在被游戏使用的版本；游戏目录里的着色器缓存等伴生文件在游戏详情的「移除 DXVK」里清理。</source>
             <translation>A blanket wipe keeps the versions some game runs on; shader caches and other companion files in a game folder are cleaned via "Remove DXVK" in the game details.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="334" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="333" />
             <source>点「测试连接」会真实拉取一次版本列表</source>
             <translation>"Test connection" actually fetches the version list once</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="396" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="395" />
             <source>界面语言</source>
             <translation>Interface language</translation>
         </message>
@@ -1338,12 +1359,12 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
             <translation>Offline mode</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="671" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="670" />
             <source>第三方声明</source>
             <translation>Third-Party Notices</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="403" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="402" />
             <source>简体中文</source>
             <translation>简体中文</translation>
         </message>
@@ -1363,7 +1384,7 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
             <translation>Custom</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="540" />
+            <location filename="dxvk_toolkit/ui/qml/SettingsPage.qml" line="539" />
             <source>鸣谢</source>
             <translation>Credits</translation>
         </message>
@@ -1630,12 +1651,12 @@ DLLs already installed into games are unaffected; you can always download it aga
     <context>
         <name>main</name>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/main.qml" line="23" />
+            <location filename="dxvk_toolkit/ui/qml/main.qml" line="26" />
             <source>下载 DXVK 版本</source>
             <translation>Download DXVK versions</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/main.qml" line="214" />
+            <location filename="dxvk_toolkit/ui/qml/main.qml" line="244" />
             <source>处理中…</source>
             <translation>Working…</translation>
         </message>
@@ -1645,37 +1666,37 @@ DLLs already installed into games are unaffected; you can always download it aga
             <translation>Ready</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/main.qml" line="22" />
+            <location filename="dxvk_toolkit/ui/qml/main.qml" line="25" />
             <source>扫描并管理游戏</source>
             <translation>Scan and manage games</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/main.qml" line="22" />
+            <location filename="dxvk_toolkit/ui/qml/main.qml" line="25" />
             <source>游戏库</source>
             <translation>Games</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/main.qml" line="23" />
+            <location filename="dxvk_toolkit/ui/qml/main.qml" line="26" />
             <source>版本库</source>
             <translation>Versions</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/main.qml" line="24" />
+            <location filename="dxvk_toolkit/ui/qml/main.qml" line="27" />
             <source>生成 dxvk.conf</source>
             <translation>Generate dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/main.qml" line="25" />
+            <location filename="dxvk_toolkit/ui/qml/main.qml" line="28" />
             <source>离线模式与数据目录</source>
             <translation>Offline mode and data folder</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/main.qml" line="25" />
+            <location filename="dxvk_toolkit/ui/qml/main.qml" line="28" />
             <source>设置</source>
             <translation>Settings</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/main.qml" line="24" />
+            <location filename="dxvk_toolkit/ui/qml/main.qml" line="27" />
             <source>配置</source>
             <translation>Config</translation>
         </message>

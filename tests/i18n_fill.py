@@ -99,7 +99,6 @@ BRIDGE = {
     "还没有载入参考文件": "No reference file loaded yet",
     "已还原：{}": "Restored: {}",
     "导入 dxvk.conf": "Import dxvk.conf",
-    "读取失败：{}": "Failed to read: {}",
     "已从 {} 导入 {} 个选项": "Imported {} options from {}",
     "，另有 {} 个选项不在参考文件里（已忽略）":
         "; another {} options are not in the reference file (ignored)",
@@ -112,8 +111,8 @@ BRIDGE = {
     "内置预设不能覆盖，请换一个名字":
         "Built-in presets cannot be overwritten - please pick another name",
     "操作失败": "Operation failed",
-    "找到本地代理 {}，已切换为自定义代理":
-        "Found a local proxy at {}; switched to the custom proxy",
+    "找到本地代理 {}，请在设置中确认后使用":
+        "Found a local proxy at {}; confirm it in Settings to use it",
     "没有在常见端口上发现本地代理": "No local proxy found on the usual ports",
     "自动（优先官方，失败走镜像）": "Auto (official first, mirrors on failure)",
     "仅官方 GitHub": "Official GitHub only",
@@ -147,6 +146,12 @@ BRIDGE = {
     "正在补齐中文名 {}/{}": "Fetching Chinese names {}/{}",
     "已补齐 {} 个中文名": "Fetched {} Chinese names",
     "已识别 {} 款游戏的 Direct3D 版本": "Detected the Direct3D version of {} games",
+    "{} 已在下载中": "{} is already downloading",
+    "导入失败：{}": "Import failed: {}",
+    "导入失败：文件超过 {} 字节上限":
+        "Import failed: the file exceeds the {} byte limit",
+    "已拒绝打开不安全的链接": "Refused to open an unsafe link",
+    "正在扫描游戏库，请稍后再试": "Scanning the game library; please try again later",
 }
 
 # -- Config page, split per QML component -------------------------------
