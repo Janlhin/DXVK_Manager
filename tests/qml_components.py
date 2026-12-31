@@ -38,9 +38,13 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_QUICK_BACKEND", "software")
-os.environ.setdefault("QT_QPA_FONTDIR", r"C:\WindowsFonts")
+if os.name == "nt" and Path(r"C:\Windows\Fonts").is_dir():
+    os.environ.setdefault("QT_QPA_FONTDIR", r"C:\Windows\Fonts")
 os.environ.setdefault(
     "DXVK_MANAGER_HOME", str(Path(tempfile.gettempdir()) / "dxvk-qml-components")
+)
+os.environ.setdefault(
+    "DXVK_CONFIGURATOR_HOME", str(Path(tempfile.gettempdir()) / "dxvk-qml-components-cfg")
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -101,6 +105,27 @@ def probe_wrapper(root_type: str) -> str:
     )
 
 
+def _new_engine(bridge: object, *, game_model: object = None,
+                config_model: object = None) -> QQmlApplicationEngine:
+    engine = QQmlApplicationEngine()
+    context = engine.rootContext()
+    context.setContextProperty("bridge", bridge)
+    if game_model is not None:
+        context.setContextProperty("gameModel", game_model)
+    if config_model is not None:
+        context.setContextProperty("configModel", config_model)
+    return engine
+
+
+def _release_engine(engine: QQmlApplicationEngine, app: QApplication) -> None:
+    """Destroy root objects before discarding the engine to avoid accumulation."""
+    for root in engine.rootObjects():
+        root.deleteLater()
+    engine.clearComponentCache()
+    engine.deleteLater()
+    app.processEvents()
+
+
 def main() -> int:
     problems: list[str] = []
 
@@ -116,12 +141,7 @@ def main() -> int:
     from dxvk_toolkit.ui.bridge import Bridge
 
     app = QApplication(sys.argv)
-    engine = QQmlApplicationEngine()
     bridge = Bridge()
-    context = engine.rootContext()
-    context.setContextProperty("bridge", bridge)
-    context.setContextProperty("gameModel", bridge.model)
-    context.setContextProperty("configModel", bridge.config)
 
     files = sorted(QML_DIR.rglob("*.qml"))
     print(f"loading {len(files)} QML components off screen:")
@@ -129,32 +149,37 @@ def main() -> int:
         problems.clear()
         source = path
         cleanup: Path | None = None
+        engine: QQmlApplicationEngine | None = None
+        try:
+            text = path.read_text(encoding="utf-8")
+            root_match = ROOT_TYPE_RE.search(text)
+            root_type = root_match.group(1) if root_match else ""
+            if root_type in NON_ITEM_ROOTS and root_type not in {"ApplicationWindow", "Window"}:
+                # Needs a parent: host it in a throw-away window.
+                cleanup = path.parent / PROBE_NAME
+                cleanup.write_text(probe_wrapper(root_type), encoding="utf-8")
+                source = cleanup
 
-        text = path.read_text(encoding="utf-8")
-        root_match = ROOT_TYPE_RE.search(text)
-        root_type = root_match.group(1) if root_match else ""
-        if root_type in NON_ITEM_ROOTS and root_type not in {"ApplicationWindow", "Window"}:
-            # Needs a parent: host it in a throw-away window.
-            cleanup = path.parent / PROBE_NAME
-            cleanup.write_text(probe_wrapper(root_type), encoding="utf-8")
-            source = cleanup
-
-        engine.load(QUrl.fromLocalFile(str(source)))
-        # A few event turns: bindings settle over several frames, and a
-        # broken one only reports once its value is first read.
-        for _ in range(3):
-            app.processEvents()
-        roots = engine.rootObjects()
-        ok = bool(roots) and not problems
-        detail = ""
-        if not ok:
-            detail = problems[0].split("] ")[-1][:170] if problems else "no root object"
-            FAILURES.append(f"{path.name}: {detail}")
-        print(f"  [{'OK  ' if ok else 'FAIL'}] {path.name}"
-              f"{(' - ' + detail) if detail else ''}")
-        engine.clearComponentCache()
-        if cleanup is not None and cleanup.exists():
-            cleanup.unlink()
+            current = _new_engine(bridge, game_model=bridge.model, config_model=bridge.config)
+            engine = current
+            current.load(QUrl.fromLocalFile(str(source)))
+            # A few event turns: bindings settle over several frames, and a
+            # broken one only reports once its value is first read.
+            for _ in range(3):
+                app.processEvents()
+            roots = current.rootObjects()
+            ok = bool(roots) and not problems
+            detail = ""
+            if not ok:
+                detail = problems[0].split("] ")[-1][:170] if problems else "no root object"
+                FAILURES.append(f"{path.name}: {detail}")
+            print(f"  [{'OK  ' if ok else 'FAIL'}] {path.name}"
+                  f"{(' - ' + detail) if detail else ''}")
+        finally:
+            if engine is not None:
+                _release_engine(engine, app)
+            if cleanup is not None and cleanup.exists():
+                cleanup.unlink()
 
     bridge.shutdown()
 
@@ -164,28 +189,29 @@ def main() -> int:
     from dxvk_toolkit.standalone.app import QML_DIR as STANDALONE_QML_DIR
     from dxvk_toolkit.standalone.bridge import ConfiguratorBridge
 
-    standalone_engine = QQmlApplicationEngine()
     standalone_bridge = ConfiguratorBridge()
-    standalone_context = standalone_engine.rootContext()
-    standalone_context.setContextProperty("bridge", standalone_bridge)
-    standalone_context.setContextProperty("configModel", standalone_bridge.config)
-
     standalone_files = sorted(STANDALONE_QML_DIR.rglob("*.qml"))
     print(f"loading {len(standalone_files)} standalone QML components off screen:")
     for path in standalone_files:
         problems.clear()
-        standalone_engine.load(QUrl.fromLocalFile(str(path)))
-        for _ in range(3):
-            app.processEvents()
-        roots = standalone_engine.rootObjects()
-        ok = bool(roots) and not problems
-        detail = ""
-        if not ok:
-            detail = problems[0].split("] ")[-1][:170] if problems else "no root object"
-            FAILURES.append(f"standalone/{path.name}: {detail}")
-        print(f"  [{'OK  ' if ok else 'FAIL'}] {path.name}"
-              f"{(' - ' + detail) if detail else ''}")
-        standalone_engine.clearComponentCache()
+        engine = None
+        try:
+            current = _new_engine(standalone_bridge, config_model=standalone_bridge.config)
+            engine = current
+            current.load(QUrl.fromLocalFile(str(path)))
+            for _ in range(3):
+                app.processEvents()
+            roots = current.rootObjects()
+            ok = bool(roots) and not problems
+            detail = ""
+            if not ok:
+                detail = problems[0].split("] ")[-1][:170] if problems else "no root object"
+                FAILURES.append(f"standalone/{path.name}: {detail}")
+            print(f"  [{'OK  ' if ok else 'FAIL'}] {path.name}"
+                  f"{(' - ' + detail) if detail else ''}")
+        finally:
+            if engine is not None:
+                _release_engine(engine, app)
 
     if FAILURES:
         print(f"\nresult: FAIL ({len(FAILURES)} problems)")

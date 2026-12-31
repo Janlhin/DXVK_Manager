@@ -140,16 +140,37 @@ $secretPatterns = @(
     '(?i)(?:api[_-]?key|secret|password|token)\s*[:=]\s*["'']?[A-Za-z0-9_-]{16,}',
     '(?i)AIza[0-9A-Za-z_-]{35}'
 )
+$compiledPatterns = @($secretPatterns | ForEach-Object { [regex]::new($_) })
 $secretHits = [System.Collections.Generic.List[string]]::new()
+# 流式分块扫描，避免把数十 MB 的 exe 一次性读进内存；重叠区保证跨块模式不被截断。
+$chunkSize = 1024 * 1024
+$overlap = 4096
+$buffer = [byte[]]::new($chunkSize + $overlap)
 foreach ($entry in $hashes) {
-    $bytes = [System.IO.File]::ReadAllBytes($entry.Path)
-    $text = [System.Text.Encoding]::Latin1.GetString($bytes)
-    foreach ($pattern in $secretPatterns) {
-        if ([regex]::IsMatch($text, $pattern)) {
-            $secretHits.Add($entry.Relative)
-            break
+    $stream = [System.IO.File]::OpenRead($entry.Path)
+    $carryLength = 0
+    $hit = $false
+    try {
+        while ($true) {
+            $read = $stream.Read($buffer, $carryLength, $chunkSize)
+            if ($read -le 0) { break }
+            $total = $carryLength + $read
+            $text = [System.Text.Encoding]::Latin1.GetString($buffer, 0, $total)
+            foreach ($pattern in $compiledPatterns) {
+                if ($pattern.IsMatch($text)) {
+                    $hit = $true
+                    break
+                }
+            }
+            if ($hit) { break }
+            $nextCarry = [Math]::Min($overlap, $total)
+            [Array]::Copy($buffer, $total - $nextCarry, $buffer, 0, $nextCarry)
+            $carryLength = $nextCarry
         }
+    } finally {
+        $stream.Dispose()
     }
+    if ($hit) { $secretHits.Add($entry.Relative) }
 }
 if ($secretHits.Count -eq 0) {
     Add-Result '06 疑似密钥扫描' 'PASS' ('已扫描 {0} 个制品，未命中已知模式' -f $hashes.Count)

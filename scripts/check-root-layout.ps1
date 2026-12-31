@@ -17,10 +17,22 @@ $allowed = @(
     'assets', 'docs', 'dxvk_toolkit', 'tests', 'config', 'scripts',
     'launchers', 'packaging'
 )
-# 工作区元数据与运行缓存不属于交付物。
-$ignored = @('.git', '.venv', 'node_modules', '.pytest_cache', '.ruff_cache')
+# 与 .gitignore 对齐：工作区元数据、运行缓存、日志与打包产物不属于交付物。
+$ignored = @(
+    '.git', '.venv', 'venv', 'venv_build', 'dist', 'node_modules',
+    '.pytest_cache', '.ruff_cache', '.coverage', 'htmlcov', 'build', 'nul',
+    '启动日志.txt', '安装日志.txt', '诊断日志.txt'
+)
+$ignoredPatterns = @('*.log', '*.exe')
+function Test-Ignored([string]$Name) {
+    if ($ignored -contains $Name) { return $true }
+    foreach ($pattern in $ignoredPatterns) {
+        if ($Name -like $pattern) { return $true }
+    }
+    return $false
+}
 $actual = @(Get-ChildItem -LiteralPath $RepoRoot -Force |
-    Where-Object { $ignored -notcontains $_.Name } |
+    Where-Object { -not (Test-Ignored $_.Name) } |
     Select-Object -ExpandProperty Name)
 $extra = @($actual | Where-Object { $allowed -notcontains $_ })
 $missing = @($allowed | Where-Object { $actual -notcontains $_ })

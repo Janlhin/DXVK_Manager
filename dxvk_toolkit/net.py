@@ -7,6 +7,7 @@ finally falls back to the curl binary that ships with Windows 10+.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import shutil
@@ -14,7 +15,9 @@ import subprocess
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+import uuid
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -39,6 +42,21 @@ class NetworkError(RuntimeError):
 
 class Cancelled(RuntimeError):
     """Raised when the user cancelled an in-flight operation."""
+
+
+def _validate_url(url: str) -> str:
+    """Only http/https URLs with a host may reach any transport."""
+    parsed = urllib.parse.urlsplit(str(url or ""))
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        raise NetworkError(f"unsupported URL: {url}")
+    return str(url)
+
+
+def _unique_staging(target: Path) -> Path:
+    """Collision-free staging name for concurrent downloads of the same file."""
+    return target.with_name(
+        f"{target.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.part"
+    )
 
 
 def system_proxy() -> str:
@@ -84,8 +102,10 @@ def _proxy_candidates(force_proxy: str | None = None) -> list[str | None]:
     custom = str(settings.get("proxy_url") or "").strip()
     if mode == "direct":
         return [None]
-    if mode == "custom" and custom:
-        return [custom, None]
+    if mode == "custom":
+        # Never silently fall back to a direct connection: that would leak the
+        # user's IP/traffic when the configured proxy is unreachable.
+        return [custom] if custom else []
     discovered = system_proxy()
     if discovered:
         return [None, discovered]
@@ -100,20 +120,36 @@ def _curl_binary() -> str | None:
     return str(fallback) if fallback.exists() else None
 
 
-def _opener(proxy: str | None):
-    if proxy:
-        handler = urllib.request.ProxyHandler({"http": proxy, "https": proxy})
-        return urllib.request.build_opener(handler)
+def _opener():
+    # Empty ProxyHandler disables environment proxies; an explicit proxy is
+    # attached to the Request itself so NO_PROXY cannot silently bypass it.
     return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def _apply_proxy(request: urllib.request.Request, proxy: str | None) -> None:
+    if not proxy:
+        return
+    parsed = urllib.parse.urlsplit(proxy)
+    netloc = parsed.netloc
+    hostport = netloc.rsplit("@", 1)[-1]
+    if not hostport:
+        raise NetworkError(f"invalid proxy URL: {proxy}")
+    if "@" in netloc:
+        userinfo = netloc.rsplit("@", 1)[0]
+        creds = base64.b64encode(urllib.parse.unquote(userinfo).encode("utf-8")).decode("ascii")
+        request.add_header("Proxy-authorization", "Basic " + creds)
+    request.set_proxy(hostport, parsed.scheme.lower() or "http")
 
 
 def _urllib_get(url: str, proxy: str | None, timeout: float, headers: dict[str, str]) -> bytes:
     request = urllib.request.Request(url, headers={**headers, "User-Agent": USER_AGENT})
-    with _opener(proxy).open(request, timeout=timeout) as response:
+    _apply_proxy(request, proxy)
+    with _opener().open(request, timeout=timeout) as response:
         return response.read()
 
 
 def _curl_get(url: str, proxy: str | None, timeout: float, headers: dict[str, str]) -> bytes:
+    _validate_url(url)
     binary = _curl_binary()
     if not binary:
         raise NetworkError("curl is not available")
@@ -121,6 +157,7 @@ def _curl_get(url: str, proxy: str | None, timeout: float, headers: dict[str, st
         binary,
         "-sS",
         "-L",
+        "--fail",
         "--max-time",
         str(int(max(10, timeout))),
         "-A",
@@ -129,8 +166,11 @@ def _curl_get(url: str, proxy: str | None, timeout: float, headers: dict[str, st
     for name, value in headers.items():
         command += ["-H", f"{name}: {value}"]
     if proxy:
-        command += ["--proxy", proxy]
-    completed = subprocess.run(command + [url], capture_output=True, creationflags=_NO_WINDOW)
+        command += ["--proxy", proxy, "--noproxy", ""]
+    # "--" separates options from the URL so a leading "-" cannot be parsed
+    # as a curl option (e.g. "-K file" reading a local config).
+    completed = subprocess.run(command + ["--", url], check=False, capture_output=True,
+                               creationflags=_NO_WINDOW)
     if completed.returncode != 0:
         raise NetworkError(
             f"curl failed with code {completed.returncode}: "
@@ -158,6 +198,7 @@ def http_get(
     force_proxy: str | None = None,
 ) -> bytes:
     """GET a URL and return the raw body, trying every transport in turn."""
+    _validate_url(url)
     _refuse_offline(url)
     extra_headers = dict(headers or {})
     last_error: Exception | None = None
@@ -201,6 +242,7 @@ def _curl_download(
     progress: Callable[[int, int], None] | None,
     cancel: threading.Event | None,
 ) -> int:
+    _validate_url(url)
     binary = _curl_binary()
     if not binary:
         raise NetworkError("curl is not available")
@@ -208,16 +250,20 @@ def _curl_download(
         binary,
         "-sS",
         "-L",
+        "--fail",
         "--max-time",
         str(int(max(30, timeout))),
         "-A",
         USER_AGENT,
         "-o",
         str(destination),
+        "-w",
+        "%{size_download}",
     ]
     if proxy:
-        command += ["--proxy", proxy]
-    command.append(url)
+        command += ["--proxy", proxy, "--noproxy", ""]
+    # "--" keeps the URL from ever being interpreted as a curl option.
+    command += ["--", url]
     process = subprocess.Popen(
         command,
         stdout=subprocess.PIPE,
@@ -225,19 +271,55 @@ def _curl_download(
         creationflags=_NO_WINDOW,
     )
     total = 0
-    while process.poll() is None:
-        if cancel is not None and cancel.is_set():
-            process.kill()
-            raise Cancelled("download cancelled")
+    error: BaseException | None = None
+    stdout = b""
+    stderr = b""
+    try:
+        while process.poll() is None:
+            if cancel is not None and cancel.is_set():
+                process.kill()
+                raise Cancelled("download cancelled")
+            try:
+                size = destination.stat().st_size if destination.exists() else 0
+            except OSError:
+                size = 0
+            if progress and size != total:
+                total = size
+                progress(size, 0)
+            time.sleep(0.3)
+        stderr = process.stderr.read() if process.stderr else b""
+        stdout = process.stdout.read() if process.stdout else b""
+        if process.returncode != 0:
+            raise NetworkError(
+                f"curl download failed: {stderr.decode('utf-8', 'replace').strip()[:200]}"
+            )
+    except BaseException as exc:  # noqa: BLE001 - always reap the child process
+        error = exc
+    finally:
+        # Reap the child and close both pipes even on cancellation/failure.
+        try:
+            process.wait()
+        except OSError:
+            pass
+        for pipe in (process.stdout, process.stderr):
+            if pipe is not None:
+                try:
+                    pipe.close()
+                except OSError:
+                    pass
+    if error is not None:
+        raise error
+    try:
         size = destination.stat().st_size if destination.exists() else 0
-        if progress and size != total:
-            total = size
-            progress(size, 0)
-        time.sleep(0.3)
-    if process.returncode != 0:
-        stderr = process.stderr.read().decode("utf-8", "replace") if process.stderr else ""
-        raise NetworkError(f"curl download failed: {stderr.strip()[:200]}")
-    return destination.stat().st_size if destination.exists() else 0
+    except OSError:
+        size = 0
+    try:
+        reported = int(stdout.decode("ascii", "replace").strip())
+    except ValueError:
+        reported = -1
+    if reported >= 0 and size != reported:
+        raise NetworkError(f"curl download incomplete: wrote {size} of {reported} bytes")
+    return size
 
 
 def http_download(
@@ -255,15 +337,18 @@ def http_download(
     server does not report a content length. Raises Cancelled when the cancel
     event is set, and NetworkError when no transport worked.
 
-    The body is assembled in ``<name>.part`` and renamed only after the
-    transfer completes, so a dropped connection cannot leave a truncated file
+    The body is assembled under a unique staging name
+    (``<name>.<pid>.<random>.part``, collision-free for concurrent
+    downloads of the same file) and renamed only after the transfer
+    completes, so a dropped connection cannot leave a truncated file
     under the real name (a half-written cover or archive used to look valid to
     the next run).
     """
+    _validate_url(url)
     _refuse_offline(url)
     target = Path(destination)
     target.parent.mkdir(parents=True, exist_ok=True)
-    staging = target.with_name(target.name + ".part")
+    staging = _unique_staging(target)
     proxies = _proxy_candidates(force_proxy)
     last_error: Exception | None = None
 
@@ -271,7 +356,8 @@ def http_download(
         for proxy in proxies:
             try:
                 request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-                with _opener(proxy).open(request, timeout=timeout) as response:
+                _apply_proxy(request, proxy)
+                with _opener().open(request, timeout=timeout) as response:
                     try:
                         total = int(response.headers.get("Content-Length") or 0)
                     except (TypeError, ValueError):
@@ -288,6 +374,12 @@ def http_download(
                             written += len(chunk)
                             if progress:
                                 progress(written, total)
+                    # HTTPResponse._safe_read can swallow IncompleteRead; a
+                    # short body must never be committed as a complete file.
+                    if total > 0 and written != total:
+                        raise NetworkError(
+                            f"truncated download: received {written} of {total} bytes"
+                        )
                     os.replace(staging, target)
                     return written
             except Cancelled:

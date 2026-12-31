@@ -16,7 +16,9 @@ Examples
 from __future__ import annotations
 
 import argparse
+import os
 import sys
+import uuid
 from pathlib import Path
 
 from . import confbuild, confspec, fingerprint, installer, sources, steam
@@ -85,19 +87,23 @@ def cmd_download(args: argparse.Namespace) -> int:
 
 
 def cmd_install(args: argparse.Namespace) -> int:
-    game_dir = Path(args.game[0]).expanduser()
-    result = installer.install(
-        game_dir,
-        args.kind,
-        args.install,
-        arch=args.arch or "",
-        d3d_hint=args.d3d or steam.guess_direct3d(game_dir),
-        force_backup=args.force_backup,
-    )
-    print(result.message)
-    if result.warning:
-        print(f"warning: {result.warning}")
-    return 0 if result.success else 1
+    exit_code = 0
+    for raw in args.game or []:
+        game_dir = Path(raw).expanduser()
+        result = installer.install(
+            game_dir,
+            args.kind,
+            args.install,
+            arch=args.arch or "",
+            d3d_hint=args.d3d or steam.guess_direct3d(game_dir),
+            force_backup=args.force_backup,
+        )
+        print(result.message)
+        if result.warning:
+            print(f"warning: {result.warning}")
+        if not result.success:
+            exit_code = 1
+    return exit_code
 
 
 def cmd_restore(args: argparse.Namespace) -> int:
@@ -152,21 +158,39 @@ def cmd_adopt(args: argparse.Namespace) -> int:
 
 
 def cmd_gen_conf(args: argparse.Namespace) -> int:
-    model = confspec.load_model(Path(args.reference) if args.reference else None)
-    if model.option_count == 0:
-        print("no reference file found; pass --reference path/to/dxvk.conf", file=sys.stderr)
+    try:
+        model = confspec.load_model(Path(args.reference) if args.reference else None)
+        if model.option_count == 0:
+            print("no reference file found; pass --reference path/to/dxvk.conf", file=sys.stderr)
+            return 1
+        values = _parse_set(args.set)
+        unknown = [key for key in values if key not in {g.key for g in model.groups}]
+        if unknown:
+            print(f"warning: unknown option(s): {', '.join(unknown)}", file=sys.stderr)
+        text = confbuild.build_conf(model.groups, values, section_order=model.section_order)
+        if args.output:
+            target = Path(args.output).expanduser()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            tmp = target.with_name(
+                f"{target.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+            )
+            try:
+                with tmp.open("w", encoding="utf-8", newline="\r\n") as fh:
+                    fh.write(text)
+                os.replace(tmp, target)
+            except OSError as exc:
+                print(f"could not write {target}: {exc}", file=sys.stderr)
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
+                return 1
+            print(f"wrote {target} ({confbuild.count_lines(text)} option lines)")
+        else:
+            print(text, end="")
+    except (confspec.ValidationError, OSError) as exc:
+        print(f"could not generate dxvk.conf: {exc}", file=sys.stderr)
         return 1
-    values = _parse_set(args.set)
-    unknown = [key for key in values if key not in {g.key for g in model.groups}]
-    if unknown:
-        print(f"warning: unknown option(s): {', '.join(unknown)}", file=sys.stderr)
-    text = confbuild.build_conf(model.groups, values, section_order=model.section_order)
-    if args.output:
-        target = Path(args.output).expanduser()
-        target.write_text(text, encoding="utf-8", newline="\r\n")
-        print(f"wrote {target} ({confbuild.count_lines(text)} option lines)")
-    else:
-        print(text, end="")
     return 0
 
 
@@ -237,6 +261,12 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_adopt(args)
     if args.gen_conf:
         return cmd_gen_conf(args)
+
+    # --no-gui never imports the GUI stack; with no operation there is nothing
+    # to do, so print usage and fail rather than starting a window.
+    if args.no_gui:
+        parser.print_help()
+        return 2
 
     from .ui.app_qml import run as run_qml
 

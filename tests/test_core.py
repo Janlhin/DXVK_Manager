@@ -351,7 +351,7 @@ class InstallerTests(unittest.TestCase):
             folder = self.cache / "v2.7.1" / arch
             folder.mkdir()
             for dll in ("d3d9.dll", "d3d11.dll", "dxgi.dll"):
-                make_dxvk_dll(folder / dll, f"DXVK {arch}")
+                make_dxvk_dll(folder / dll, f"DXVK: {arch}")
         # Point the cache at our fixture, and remember the previous
         # DXVK_MANAGER_HOME so tearDown can restore it exactly as it was.
         self._old_home = os.environ.get("DXVK_MANAGER_HOME")
