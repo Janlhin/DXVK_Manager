@@ -337,16 +337,19 @@ Item {
 
                             GameCard {
                                 visible: !parent.isHeader
-                                gameKey: model.gameKey
-                                title: model.name
-                                platform: model.platform
-                                platformLabel: model.platformLabel
-                                subtitle: (model.direct3d === "" ? qsTr("识别中…")
-                                           : (model.direct3d === "Unknown" ? qsTr("Direct3D 未知") : model.direct3d))
-                                statusText: model.statusText
-                                statusKind: model.statusKind
-                                coverUrl: model.coverUrl
-                                coverCardUrl: model.coverCardUrl
+                                // Header rows have no game roles: every
+                                // binding must tolerate undefined or the
+                                // QString assignments log runtime errors.
+                                gameKey: model.gameKey ?? ""
+                                title: model.name ?? ""
+                                platform: model.platform ?? ""
+                                platformLabel: model.platformLabel ?? ""
+                                subtitle: (model.direct3d ?? "") === "" ? qsTr("识别中…")
+                                           : ((model.direct3d ?? "") === "Unknown" ? qsTr("Direct3D 未知") : model.direct3d)
+                                statusText: model.statusText ?? ""
+                                statusKind: model.statusKind ?? "muted"
+                                coverUrl: model.coverUrl ?? ""
+                                coverCardUrl: model.coverCardUrl ?? ""
 
                                 onActivated: page.openDetail(model.gameKey, model.name, model.installPath,
                                                              model.platformLabel, model.direct3d,

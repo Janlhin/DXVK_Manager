@@ -16,11 +16,11 @@ import os
 import shutil
 import stat
 import tempfile
-import time
+import threading
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QCoreApplication, QObject, Qt, QThread, Signal, Slot
+from PySide6.QtCore import QCoreApplication, QObject, Signal, Slot
 
 from .. import confkit
 from ..confkit import build_conf, build_model, parse_config_values
@@ -121,27 +121,20 @@ def _parse_reference(source: Path | None) -> tuple[Any, str]:
         return build_model("", source=f"unreadable reference: {exc}"), str(exc)
 
 
-class _ReferenceLoader(QObject):
-    """Build the option catalogue off the GUI thread."""
+def _load_reference(source: Path | None) -> tuple[Any, str, str]:
+    """Parse the reference file for the background loader thread.
 
-    ready = Signal(object, str, str)  # model, source name, error
-
-    def __init__(self, source: Path | None, parent: Any = None) -> None:
-        super().__init__(parent)
-        self._source = source
-
-    @Slot()
-    def run(self) -> None:
-        # A failed parse must still emit ``ready``, otherwise the thread's
-        # event loop would keep running forever and the UI would never learn
-        # that the catalogue is missing.
-        try:
-            model, error = _parse_reference(self._source)
-        except Exception as exc:  # noqa: BLE001 - any failure must reach the UI
-            model, error = build_model(
-                "", source=f"reference parse failed: {exc}"
-            ), str(exc)
-        self.ready.emit(model, self._source.name if self._source else "", error)
+    A failed parse must still produce a result, otherwise the UI would never
+    learn that the catalogue is missing. Pure stdlib work: no QObject access,
+    so it is safe on a plain Python thread.
+    """
+    try:
+        model, error = _parse_reference(source)
+    except Exception as exc:  # noqa: BLE001 - any failure must reach the UI
+        model, error = build_model(
+            "", source=f"reference parse failed: {exc}"
+        ), str(exc)
+    return model, source.name if source else "", error
 
 
 def configure_catalogue() -> None:
@@ -167,6 +160,8 @@ class ConfiguratorBridge(QObject):
     previewChanged = Signal()             # selections changed outside an option click
     configReady = Signal(str)             # reference file name loaded asynchronously
     modifiedChanged = Signal(bool)        # whether the open file has unsaved edits
+    # Emitted from the background loader thread; queued to the GUI thread.
+    referenceLoaded = Signal(object, str, str)  # model, source name, error
 
     def __init__(self, parent: Any = None) -> None:
         super().__init__(parent)
@@ -179,7 +174,8 @@ class ConfiguratorBridge(QObject):
         self._saved_values: dict[str, Any] | None = None
         self._dirty = False
         self._file_mtime: float | None = None
-        self._load_thread: QThread | None = None
+        self._load_thread: threading.Thread | None = None
+        self.referenceLoaded.connect(self._on_model_ready)
 
     def _set_setting(self, key: str, value: Any) -> None:
         """Persist a setting, reporting write errors instead of raising out of a slot."""
@@ -211,25 +207,16 @@ class ConfiguratorBridge(QObject):
     ) -> None:
         """Block until the asynchronous catalogue loader has finished.
 
-        Used at shutdown: destroying a bridge while its worker thread is
-        still running makes Qt abort the process.
-
-        ``ready`` reaches ``thread.quit()`` through a queued connection
-        targeted at the GUI thread. While the GUI event loop is not running
-        (component tests, or shutdown after ``exec()`` returned), that
-        connection is never delivered and the worker's event loop keeps
-        running forever. Passing ``pump`` (e.g. ``app.processEvents``) lets
-        the caller keep the queued signals flowing while waiting.
+        Used at shutdown so results still land before the bridge dies.
+        ``pump`` is accepted for compatibility with earlier callers but no
+        longer needed: the loader is a plain Python thread whose result is
+        handed over through a queued signal, so a plain ``join`` suffices.
         """
         thread = self._load_thread
-        if thread is None:
-            return
-        deadline = time.monotonic() + timeout_ms / 1000.0
-        while thread.isRunning() and time.monotonic() < deadline:
-            if pump is not None:
-                pump()
-            thread.wait(50)
-        self._clear_load_thread()
+        if thread is not None:
+            thread.join(timeout_ms / 1000.0)
+            if not thread.is_alive():
+                self._load_thread = None
 
     # -- reference catalogue ----------------------------------------------
     @Slot(result=str)
@@ -246,31 +233,28 @@ class ConfiguratorBridge(QObject):
         Parsing a large reference dxvk.conf takes seconds; doing it inside
         Component.onCompleted freezes the window until it finishes. The result
         is handed back through ``configReady`` on the GUI thread.
+
+        The worker is a plain Python thread, not a QThread: the parse is pure
+        stdlib (no QObject access), and QThread's ``started`` delivery proved
+        unreliable under PySide6 6.12 when started from the QML
+        Component.onCompleted evaluation stack (the worker slot silently
+        never ran and the thread idled forever). Emitting the
+        ``referenceLoaded`` signal from the Python thread still hands the
+        result to the GUI thread through Qt's queued connections.
         """
-        if self._load_thread is not None and self._load_thread.isRunning():
+        if self._load_thread is not None and self._load_thread.is_alive():
             return
         source = self._reference_source()
-        thread = QThread(self)
-        loader = _ReferenceLoader(source)
-        loader.moveToThread(thread)
-        thread.started.connect(loader.run)
-        loader.ready.connect(self._on_model_ready, Qt.QueuedConnection)
-        loader.ready.connect(loader.deleteLater)
-        # ``run`` returning does not stop the thread: without an explicit
-        # quit() the worker's event loop keeps running forever, so the thread
-        # never finishes, _load_thread is never cleared and a second
-        # loadConfigAsync() would be silently ignored. ``ready`` is emitted
-        # from inside the worker thread and QThread.quit() is thread-safe,
-        # so this connection is what actually ends the thread.
-        loader.ready.connect(thread.quit)
-        thread.finished.connect(thread.deleteLater)
-        thread.finished.connect(self._clear_load_thread)
+        thread = threading.Thread(
+            target=self._load_reference_bg, args=(source,), daemon=True,
+            name="reference-loader",
+        )
         self._load_thread = thread
         thread.start()
 
-    def _clear_load_thread(self) -> None:
-        if self._load_thread is not None and not self._load_thread.isRunning():
-            self._load_thread = None
+    def _load_reference_bg(self, source: Path | None) -> None:
+        model, source_name, error = _load_reference(source)
+        self.referenceLoaded.emit(model, source_name, error)
 
     def _on_model_ready(self, model: Any, source_name: str, error: str) -> None:
         self._apply_model(model, source_name, error)
