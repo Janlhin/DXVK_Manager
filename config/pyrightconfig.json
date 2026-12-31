@@ -5,8 +5,8 @@
   "reportMissingTypeStubs": "none",
   "reportMissingImports": "warning",
   "reportAttributeAccessIssue": "warning",
-  "pythonVersion": "3.10",
-  "extraPaths": [".."],
+  "pythonVersion": "3.13",
+  "extraPaths": ["..", "../tests"],
   "venvPath": "..",
   "venv": ".venv"
 }

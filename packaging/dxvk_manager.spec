@@ -8,7 +8,7 @@ Produces a single-file Windows executable. Run from the repo root:
 The frozen app resolves bundled data through ``sys._MEIPASS``:
   * ``assets``      -> DXVK conf / i18n .qm (see dxvk_toolkit/paths.bundle_dir)
   * ``dxvk_toolkit/ui/qml`` -> QML UI (see dxvk_toolkit/ui/app_qml.QML_DIR)
-  * ``docs``        -> third-party notices shown in the app
+  * ``.``           -> third-party notices shown in the app (bundle root)
 """
 
 import os
@@ -27,7 +27,7 @@ a = Analysis(
     datas=[
         (ASSETS, "assets"),
         (QML, "dxvk_toolkit/ui/qml"),
-        (DOCS_NOTICES, "docs"),
+        (DOCS_NOTICES, "."),
     ],
     hiddenimports=[
         # Qt submodules referenced from Python are auto-detected. The QML

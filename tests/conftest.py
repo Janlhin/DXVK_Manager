@@ -5,8 +5,8 @@ wrote into the real user profile (settings.json, games.json, cover cache).
 conftest is imported before any test module, so this is the one place that
 guarantees isolation and an off-screen Qt platform.
 
-``setdefault`` keeps an explicitly exported value intact, which is what the
-golden test relies on to get a stable cache path.
+Both the version manager and the standalone configurator home are redirected
+into a disposable directory, regardless of what the developer exported.
 """
 
 from __future__ import annotations
@@ -18,7 +18,8 @@ import tempfile
 from pathlib import Path
 
 _ROOT = Path(tempfile.mkdtemp(prefix="dxvk-tests-"))
-os.environ.setdefault("DXVK_MANAGER_HOME", str(_ROOT))
+os.environ["DXVK_MANAGER_HOME"] = str(_ROOT)
+os.environ["DXVK_CONFIGURATOR_HOME"] = str(_ROOT)
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 atexit.register(shutil.rmtree, _ROOT, ignore_errors=True)

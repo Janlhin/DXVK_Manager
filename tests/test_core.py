@@ -336,7 +336,7 @@ class InstallerTests(unittest.TestCase):
             folder = self.cache / "v2.7.1" / arch
             folder.mkdir()
             for dll in ("d3d9.dll", "d3d11.dll", "dxgi.dll"):
-                make_dxvk_dll(folder / dll, f"DXVK {arch}")
+                make_dxvk_dll(folder / dll, f"DXVK: {arch}")
         # Point the cache at our fixture.
         os.environ["DXVK_MANAGER_HOME"] = str(base / "home")
         self._real_cache = sources.cache_dir

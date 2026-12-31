@@ -221,12 +221,17 @@ class SettingsService(BridgeService):
 
     def notices_text(self) -> str:
         """Full text of THIRD_PARTY_NOTICES.md for the in-app viewer."""
-        path = bundle_dir() / "THIRD_PARTY_NOTICES.md"
-        try:
-            return path.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            log.warning("Third-party notices file missing: %s", path)
-            return ""
+        candidates = (
+            bundle_dir() / "THIRD_PARTY_NOTICES.md",
+            bundle_dir() / "docs" / "THIRD_PARTY_NOTICES.md",
+            Path(__file__).resolve().parents[3] / "docs" / "THIRD_PARTY_NOTICES.md",
+        )
+        for path in candidates:
+            try:
+                return path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                log.warning("Third-party notices file missing: %s", path)
+        return ""
 
     def open_folder(self, path: str) -> None:
         target = Path(path)

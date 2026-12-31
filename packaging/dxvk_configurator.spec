@@ -12,7 +12,7 @@ The frozen app resolves bundled data through ``sys._MEIPASS``:
   * ``assets``                    -> DXVK conf / i18n .qm
   * ``dxvk_toolkit/ui/qml``       -> the shared QML components
   * ``dxvk_toolkit/standalone/qml`` -> the configurator's own two files
-  * ``docs``                      -> third-party notices shown in the app
+  * ``.``                         -> third-party notices shown in the app (bundle root)
 """
 
 import os
@@ -33,7 +33,7 @@ a = Analysis(
         (ASSETS, "assets"),
         (UI_QML, "dxvk_toolkit/ui/qml"),
         (STANDALONE_QML, "dxvk_toolkit/standalone/qml"),
-        (DOCS_NOTICES, "docs"),
+        (DOCS_NOTICES, "."),
     ],
     hiddenimports=[
         "PySide6.QtCore",
