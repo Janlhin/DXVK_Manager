@@ -9,7 +9,7 @@ from pathlib import Path
 
 from dxvk_toolkit import fingerprint, installer, sources
 from dxvk_toolkit.paths import ledger
-from tests.test_core import _TMP_ROOT, make_fake_pe
+from tests.test_core import make_fake_pe
 
 _BANNER = b"\x00DXVK: \x00v3.1.1\x00Build: \x00x86\x00"
 
@@ -51,6 +51,7 @@ class FingerprintTests(unittest.TestCase):
                 folder.mkdir(parents=True)
                 for dll in ("d3d9.dll", "d3d11.dll", "dxgi.dll"):
                     _dxvk_dll(folder / dll, version.lstrip("v"))
+        self._old_home = os.environ.get("DXVK_MANAGER_HOME")
         os.environ["DXVK_MANAGER_HOME"] = str(base / "home")
         self._real_cache = sources.cache_dir
         sources.cache_dir = lambda kind="dxvk": self.cache  # type: ignore[assignment]
@@ -58,7 +59,10 @@ class FingerprintTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         sources.cache_dir = self._real_cache  # type: ignore[assignment]
-        os.environ["DXVK_MANAGER_HOME"] = str(_TMP_ROOT)
+        if self._old_home is None:
+            os.environ.pop("DXVK_MANAGER_HOME", None)
+        else:
+            os.environ["DXVK_MANAGER_HOME"] = self._old_home
         fingerprint.forget_cache_index()
         self.tmp.cleanup()
 
@@ -134,6 +138,7 @@ class AdoptTests(unittest.TestCase):
         for dll in ("d3d9.dll", "d3d11.dll", "dxgi.dll"):
             _dxvk_dll(folder / dll, "2.7.1")
             _dxvk_dll(folder32 / dll, "2.7.1")
+        self._old_home = os.environ.get("DXVK_MANAGER_HOME")
         os.environ["DXVK_MANAGER_HOME"] = str(base / "home")
         self._real_cache = sources.cache_dir
         sources.cache_dir = lambda kind="dxvk": self.cache  # type: ignore[assignment]
@@ -141,7 +146,10 @@ class AdoptTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         sources.cache_dir = self._real_cache  # type: ignore[assignment]
-        os.environ["DXVK_MANAGER_HOME"] = str(_TMP_ROOT)
+        if self._old_home is None:
+            os.environ.pop("DXVK_MANAGER_HOME", None)
+        else:
+            os.environ["DXVK_MANAGER_HOME"] = self._old_home
         fingerprint.forget_cache_index()
         self.tmp.cleanup()
 

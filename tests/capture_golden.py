@@ -6,6 +6,7 @@ identical, which proves the move changed no behaviour.
 
 from __future__ import annotations
 
+import atexit
 import json
 import os
 import re
@@ -14,8 +15,12 @@ import tempfile
 from pathlib import Path
 
 # A throwaway profile keeps settings at their defaults, so the capture does not
-# depend on whatever the developer has configured.
-os.environ.setdefault("DXVK_MANAGER_HOME", str(Path(tempfile.gettempdir()) / "dxvk-golden"))
+# depend on whatever the developer has configured, and leaves no persistent
+# directory behind in %TEMP%.
+_GOLDEN_HOME = tempfile.TemporaryDirectory(prefix="dxvk-golden-")
+atexit.register(_GOLDEN_HOME.cleanup)
+os.environ["DXVK_MANAGER_HOME"] = _GOLDEN_HOME.name
+os.environ["DXVK_CONFIGURATOR_HOME"] = _GOLDEN_HOME.name
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dxvk_toolkit import confbuild, confspec  # noqa: E402

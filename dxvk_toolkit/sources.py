@@ -9,6 +9,8 @@ import shutil
 import tarfile
 import threading
 import time
+import urllib.parse
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -51,6 +53,22 @@ def _as_int(value: Any, default: int = 0) -> int:
         return int(value)
     except (TypeError, ValueError):
         return default
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    """Write a JSON cache via a unique sibling temp file and os.replace."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp")
+    try:
+        with tmp.open("w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+    except (OSError, TypeError, ValueError) as exc:
+        log.debug("could not write %s: %s", path, exc)
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
 
 
 @dataclass
@@ -293,10 +311,7 @@ def cache_releases(kind: str, releases: list[Release]) -> None:
         "fetched_at": time.time(),
         "releases": entries,
     }
-    try:
-        _cache_file(kind).write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    except OSError as exc:
-        log.debug("could not cache %s releases: %s", kind, exc)
+    _atomic_write_text(_cache_file(kind), json.dumps(payload, indent=2))
 
 
 def cached_releases(kind: str) -> list[Release]:
@@ -653,10 +668,7 @@ def _note_download(kind: str, version: str, archive_size: int) -> None:
         changed = True
     if not changed:
         return
-    try:
-        path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    except OSError as exc:
-        log.debug("could not update the %s releases cache: %s", kind, exc)
+    _atomic_write_text(path, json.dumps(payload, indent=2))
 
 
 def download_release(
@@ -674,12 +686,18 @@ def download_release(
     of the same version before its replacement is ready.
     """
     target = version_dir(release.kind, release.version)
-    staging = target.with_name(target.name + ".part")
-    shutil.rmtree(staging, ignore_errors=True)
+    # Unique staging names avoid two concurrent downloads sharing (and
+    # deleting) the same .part directory or archive file.
+    staging = target.with_name(
+        f"{target.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.part"
+    )
     staging.mkdir(parents=True, exist_ok=True)
 
     file_name = release.file_name or Path(release.url).name or f"{release.kind}.tar.gz"
-    archive = archives_dir() / f"{release.kind}-{safe_name(file_name)}"
+    final_archive = archives_dir() / f"{release.kind}-{safe_name(file_name)}"
+    archive = final_archive.with_name(
+        f"{final_archive.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+    )
     last_error: Exception | None = None
     archive_size = 0
     try:
@@ -709,18 +727,48 @@ def download_release(
             raise net.NetworkError(
                 "the downloaded package does not contain x32/x64 folders - it may be corrupt"
             )
+        old = target.with_name(target.name + ".old")
+        if old.exists():
+            # A leftover .old from an interrupted run is no longer needed.
+            shutil.rmtree(old)
         if target.exists():
-            shutil.rmtree(target, ignore_errors=True)
-        try:
-            os.replace(staging, target)
-        except OSError:
-            # Different volume or a transient lock: fall back to a move.
-            shutil.move(str(staging), str(target))
+            # Rename the old version aside first: os.replace cannot replace a
+            # non-empty directory, and shutil.move(staging, target) would nest
+            # the staging folder inside the occupied target and report success.
+            try:
+                os.replace(target, old)
+            except OSError as exc:
+                raise net.NetworkError(f"could not move old version folder aside: {exc}") from exc
+            try:
+                os.replace(staging, target)
+            except OSError as exc:
+                try:
+                    os.replace(old, target)
+                except OSError as rollback_exc:
+                    log.warning("could not roll back %s: %s", old, rollback_exc)
+                raise net.NetworkError(f"could not install extracted version: {exc}") from exc
+            try:
+                shutil.rmtree(old)
+            except OSError as exc:
+                # The new version is already installed at this point; a
+                # leftover .old is a cosmetic nuisance (it is also swept away
+                # before the next install), not a failure of the install.
+                log.warning("could not remove old version folder %s: %s", old, exc)
+        else:
+            try:
+                os.replace(staging, target)
+            except OSError as exc:
+                raise net.NetworkError(f"could not install extracted version: {exc}") from exc
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
         raise
     finally:
-        if not settings.get("keep_archive", False):
+        if settings.get("keep_archive", False):
+            try:
+                os.replace(archive, final_archive)
+            except OSError:
+                pass
+        else:
             try:
                 archive.unlink()
             except OSError:
@@ -837,6 +885,8 @@ def clear_cache(kind: str, keep_used: bool = True) -> list[str]:
 
 
 REFERENCE_URL = "https://raw.githubusercontent.com/doitsujin/dxvk/{ref}/dxvk.conf"
+# Upstream dxvk.conf documents its options as commented "# dxvk.foo = ..." lines.
+_REFERENCE_OPTION_RE = re.compile(r"^\s*#?\s*dxvk\.[A-Za-z0-9_.]+\s*=", re.MULTILINE)
 
 
 def references_dir() -> Path:
@@ -847,11 +897,24 @@ def references_dir() -> Path:
 
 def fetch_reference_conf(ref: str = "master") -> Path:
     """Download the option reference for a tag (zlib licensed, upstream DXVK)."""
-    clean = safe_name(ref or "master")
-    target = references_dir() / f"dxvk-{clean}.conf"
-    body = net.http_get(REFERENCE_URL.format(ref=ref or "master"), timeout=30, retries=2)
-    if b"dxvk." not in body:
+    clean_ref = str(ref or "master").strip()
+    segments = [part for part in re.split(r"[\\/]", clean_ref) if part]
+    # Reject path traversal before quoting so the URL cannot point outside the
+    # upstream repository's ref namespace.
+    if not segments or any(part in (".", "..") or ":" in part for part in segments):
+        raise net.NetworkError(f"invalid reference name: {ref}")
+    quoted_ref = urllib.parse.quote(clean_ref, safe="")
+    target = references_dir() / f"dxvk-{safe_name(clean_ref)}.conf"
+    body = net.http_get(REFERENCE_URL.format(ref=quoted_ref), timeout=30, retries=2)
+    text = body.decode("utf-8", "replace")
+    lowered = text.lower()
+    if (
+        "<html" in lowered
+        or "<!doctype" in lowered
+        or not any(line.lstrip().startswith("#") for line in text.splitlines())
+        or not _REFERENCE_OPTION_RE.search(text)
+    ):
         raise net.NetworkError(f"{ref} does not look like a DXVK configuration reference")
-    target.write_bytes(body)
+    _atomic_write_text(target, text)
     log.info("saved reference for %s to %s", ref, target)
     return target

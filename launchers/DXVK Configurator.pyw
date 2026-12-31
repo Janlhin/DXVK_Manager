@@ -56,7 +56,15 @@ if not _using_venv_pythonw():
     )
     raise SystemExit(1)
 
-from dxvk_toolkit.standalone import main  # noqa: E402 - must run after the re-exec check above
+try:
+    from dxvk_toolkit.standalone import main  # noqa: E402 - must run after the re-exec check above
+except Exception as exc:  # noqa: BLE001 - windowed app has no console
+    _show_error(f"启动 DXVK Configurator 失败（导入异常）：\n\n{exc}")
+    raise SystemExit(1) from exc
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except Exception as exc:  # noqa: BLE001 - windowed app has no console
+        _show_error(f"DXVK Configurator 运行失败：\n\n{exc}")
+        raise SystemExit(1) from exc
