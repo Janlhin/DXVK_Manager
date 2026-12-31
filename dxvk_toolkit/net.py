@@ -337,8 +337,10 @@ def http_download(
     server does not report a content length. Raises Cancelled when the cancel
     event is set, and NetworkError when no transport worked.
 
-    The body is assembled in ``<name>.part`` and renamed only after the
-    transfer completes, so a dropped connection cannot leave a truncated file
+    The body is assembled under a unique staging name
+    (``<name>.<pid>.<random>.part``, collision-free for concurrent
+    downloads of the same file) and renamed only after the transfer
+    completes, so a dropped connection cannot leave a truncated file
     under the real name (a half-written cover or archive used to look valid to
     the next run).
     """

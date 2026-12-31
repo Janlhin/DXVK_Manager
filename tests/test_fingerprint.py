@@ -7,9 +7,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.test_core import _TMP_ROOT, make_fake_pe
+
 from dxvk_toolkit import fingerprint, installer, sources
 from dxvk_toolkit.paths import ledger
-from tests.test_core import _TMP_ROOT, make_fake_pe
 
 _BANNER = b"\x00DXVK: \x00v3.1.1\x00Build: \x00x86\x00"
 
