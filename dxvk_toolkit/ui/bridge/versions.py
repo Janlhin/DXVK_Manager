@@ -15,6 +15,14 @@ class VersionsService(BridgeService):
 
     # Refreshed in the background once the cached list is older than this.
     CACHE_TTL_SECONDS = 6 * 3600
+    KINDS = ("dxvk", "gplasync")
+
+    @classmethod
+    def _check_kind(cls, kind: str) -> str:
+        """Reject unknown release kinds instead of silently using gplasync."""
+        if kind not in cls.KINDS:
+            raise ValueError(f"unknown release kind: {kind!r}")
+        return kind
 
     def load_versions(self, kind: str, force: bool = False) -> None:
         """Show the cached list at once, then refresh it when it is stale.
@@ -29,6 +37,7 @@ class VersionsService(BridgeService):
         and the slot silently never runs (that was the "共 0 个可下载版本"
         bug in the game dialog).
         """
+        self._check_kind(kind)
         cached = sources.cached_releases(kind)
         if cached and not force:
             self._host.versionsReady.emit(
@@ -51,8 +60,6 @@ class VersionsService(BridgeService):
         if force:
             self._status(self.tr("正在强制刷新版本列表…"), "info")
 
-        self._set_busy(True)
-
         def work() -> dict[str, Any]:
             releases = (
                 sources.fetch_dxvk_releases() if kind == "dxvk" else sources.fetch_gplasync_releases()
@@ -64,21 +71,33 @@ class VersionsService(BridgeService):
             }
 
         def done(payload: dict[str, Any]) -> None:
+            if self._cancel.is_set():
+                return
             self._host.versionsReady.emit(payload)
             count = len(payload.get("releases") or [])
             self._status(self.tr("已获取 {} 个版本").format(count), "ok" if count else "warn")
-            self._set_busy(False)
 
         self._submit(work, done, self.tr("获取版本列表失败"))
 
     def release_url(self, kind: str, version: str) -> str:
         """Upstream page for one version, for the detail panel's link."""
+        self._check_kind(kind)
         if kind == "gplasync":
             return "https://gitlab.com/Ph42oN/dxvk-gplasync/-/releases"
         return f"https://github.com/doitsujin/dxvk/releases/tag/{version}"
 
     def download_version(self, kind: str, version: str) -> None:
-        self._set_busy(True)
+        """Download one release; concurrent requests for the same pair dedupe."""
+        self._check_kind(kind)
+        task_key = f"{kind}:{version}"
+        if not self._claim("download", task_key):
+            self._status(self.tr("{} 已在下载中").format(version), "warn")
+            return
+        cancel = self._cancel
+
+        def finish(_result: Any = None) -> None:
+            self._release("download", task_key)
+            self._progress(-1.0, "")
 
         def work() -> str:
             releases = (
@@ -92,20 +111,24 @@ class VersionsService(BridgeService):
                 progress=lambda done, total: self._progress(
                     (done / total) if total else 0.0, f"{done // 1048576} MB / {total // 1048576} MB"
                 ),
+                cancel=cancel,
             )
             return version
 
         def done(installed: str) -> None:
-            self._progress(-1.0, "")
-            self._status(self.tr("{} 下载完成").format(installed), "ok")
-            fingerprint.forget_cache_index()
-            self.load_versions(kind)
-            self._host.localVersionsReady.emit(
-                {"dxvk": sources.list_installed("dxvk"), "gplasync": sources.list_installed("gplasync")}
-            )
-            self._set_busy(False)
+            try:
+                if cancel.is_set():
+                    return
+                self._status(self.tr("{} 下载完成").format(installed), "ok")
+                fingerprint.forget_cache_index()
+                self.load_versions(kind)
+                self._host.localVersionsReady.emit(
+                    {"dxvk": sources.list_installed("dxvk"), "gplasync": sources.list_installed("gplasync")}
+                )
+            finally:
+                finish()
 
-        self._submit(work, done, self.tr("下载失败"))
+        self._submit(work, done, self.tr("下载失败"), on_error=finish)
 
     def load_local_versions(self) -> None:
         self._host.localVersionsReady.emit(
@@ -114,7 +137,7 @@ class VersionsService(BridgeService):
 
     def remove_version(self, kind: str, version: str) -> None:
         """Delete one downloaded version from the local cache."""
-        self._set_busy(True)
+        self._check_kind(kind)
 
         def work() -> str:
             if not sources.is_installed(kind, version):
@@ -129,14 +152,12 @@ class VersionsService(BridgeService):
             self._host.localVersionsReady.emit(
                 {"dxvk": sources.list_installed("dxvk"), "gplasync": sources.list_installed("gplasync")}
             )
-            self._set_busy(False)
 
         self._submit(work, done, self.tr("删除失败"))
 
     # -- storage / cleanup -------------------------------------------------
     def request_cache_stats(self) -> None:
         """Sizes and per-version health of both caches, plus dead records."""
-        self._set_busy(True)
 
         def work() -> Any:
             payload: dict[str, Any] = {}
@@ -150,14 +171,14 @@ class VersionsService(BridgeService):
             return payload
 
         def done(stats: Any) -> None:
-            self._host.cacheStatsReady.emit(stats)
-            self._set_busy(False)
+            if not self._cancel.is_set():
+                self._host.cacheStatsReady.emit(stats)
 
         self._submit(work, done, self.tr("读取缓存统计失败"))
 
     def clear_cache(self, kind: str, keep_used: bool) -> None:
         """Wipe a download cache; versions some game runs on can survive."""
-        self._set_busy(True)
+        self._check_kind(kind)
 
         def work() -> Any:
             removed = sources.clear_cache(kind, keep_used=keep_used)
@@ -165,6 +186,8 @@ class VersionsService(BridgeService):
             return removed
 
         def done(removed: Any) -> None:
+            if self._cancel.is_set():
+                return
             if removed:
                 self._status(
                     self.tr("已清理 {} 个缓存版本").format(len(removed)), "ok"
@@ -173,18 +196,18 @@ class VersionsService(BridgeService):
                 self._status(self.tr("没有可清理的缓存版本"), "warn")
             self.load_local_versions()
             self.request_cache_stats()
-            self._set_busy(False)
 
         self._submit(work, done, self.tr("清理缓存失败"))
 
     def prune_ledger(self) -> None:
         """Forget install records whose game folder no longer exists."""
-        self._set_busy(True)
 
         def work() -> Any:
             return ledger.prune_missing()
 
         def done(dropped: Any) -> None:
+            if self._cancel.is_set():
+                return
             if dropped:
                 self._status(
                     self.tr("已清理 {} 条失效的安装记录").format(len(dropped)), "ok"
@@ -192,6 +215,5 @@ class VersionsService(BridgeService):
             else:
                 self._status(self.tr("没有失效的安装记录"), "warn")
             self.request_cache_stats()
-            self._set_busy(False)
 
         self._submit(work, done, self.tr("清理记录失败"))

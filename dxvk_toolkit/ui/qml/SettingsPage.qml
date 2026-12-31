@@ -272,13 +272,12 @@ Item {
 
                         FlatButton {
                             text: qsTr("探测本地代理")
-                            onClicked: {
-                                var found = bridge.probeLocalProxy()
-                                if (found !== "") {
-                                    proxyUrl.text = found
-                                    proxyMode.currentIndex = 2
-                                }
-                            }
+                            // probeLocalProxy is asynchronous by contract: it
+                            // always returns "" right away and reports the
+                            // result through statusMessage. Confirming a found
+                            // proxy means entering the reported address into
+                            // the 自定义 proxy field above.
+                            onClicked: bridge.probeLocalProxy()
                         }
                     }
 

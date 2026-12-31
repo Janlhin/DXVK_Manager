@@ -54,6 +54,7 @@ class ConfigListModel(QAbstractListModel):
     KindRole = Qt.UserRole + 11
     BuildRole = Qt.UserRole + 12
     DocRole = Qt.UserRole + 13
+    SectionKeyRole = Qt.UserRole + 14
 
     def __init__(self, parent: Any = None) -> None:
         super().__init__(parent)
@@ -90,6 +91,7 @@ class ConfigListModel(QAbstractListModel):
             self.KindRole: b"rowKind",
             self.BuildRole: b"build",
             self.DocRole: b"doc",
+            self.SectionKeyRole: b"sectionKey",
         }
 
     def rowCount(self, parent: QModelIndex = QModelIndex()) -> int:  # noqa: N802
@@ -113,6 +115,7 @@ class ConfigListModel(QAbstractListModel):
             self.KindRole: "kind",
             self.BuildRole: "build",
             self.DocRole: "doc",
+            self.SectionKeyRole: "sectionKey",
         }
         field = mapping.get(role)
         return row.get(field) if field else None
@@ -207,17 +210,17 @@ class ConfigListModel(QAbstractListModel):
                 if not bucket:
                     continue
                 # The label goes through _tr so the simple mode's group
-                # headings follow the interface language; the collapse set
-                # stores the translated label, which stays self-consistent
-                # because the state is in-memory only. The rail filters by
-                # the raw purpose key so locale switches cannot orphan it.
+                # headings follow the interface language, but the collapse
+                # state is keyed by the raw purpose key so a language switch
+                # keeps folded sections folded (§33.8).
                 label = _tr(purpose)
                 stats.append({"label": label, "key": purpose, "count": len(bucket)})
                 if self._section_filter and purpose != self._section_filter:
                     continue
                 if not self._section_filter and purpose in self._collapsed:
                     continue
-                rows.append({"kind": "header", "label": label, "key": ""})
+                rows.append({"kind": "header", "label": label, "key": "",
+                             "sectionKey": purpose})
                 rows.extend(bucket)
         else:
             # Technical modes list everything grouped by section, which needs a
@@ -231,7 +234,8 @@ class ConfigListModel(QAbstractListModel):
                     continue
                 if not self._section_filter and section in self._collapsed:
                     continue
-                rows.append({"kind": "header", "label": f"[{section}]", "key": ""})
+                rows.append({"kind": "header", "label": f"[{section}]", "key": "",
+                             "sectionKey": section})
                 rows.extend(bucket)
 
         self._rows = rows
@@ -239,12 +243,20 @@ class ConfigListModel(QAbstractListModel):
         self._section_stats = stats
         self.sectionStatsChanged.emit()
 
+    def _section_key(self, label: str) -> str:
+        """Resolve a translated header label (or raw key) to its stable key."""
+        for stat in self._section_stats:
+            if label in (stat["label"], stat["key"], f"[{stat['key']}]"):
+                return str(stat["key"])
+        return label
+
     def toggleSection(self, label: str) -> None:
-        """Fold/unfold one catalogue section (identified by its header label)."""
-        if label in self._collapsed:
-            self._collapsed.discard(label)
+        """Fold/unfold one catalogue section by its stable purpose/section key."""
+        key = self._section_key(label)
+        if key in self._collapsed:
+            self._collapsed.discard(key)
         else:
-            self._collapsed.add(label)
+            self._collapsed.add(key)
         self.beginResetModel()
         self._apply_filter()
         self.endResetModel()
@@ -294,6 +306,7 @@ class ConfigListModel(QAbstractListModel):
             if position >= 0:
                 model_index = self.index(position, 0)
                 self.dataChanged.emit(model_index, model_index)
+            self.countChanged.emit()
             return
 
     # --- §33: modified-options tracking (user perspective layer) ----------

@@ -14,27 +14,58 @@ from .base import BridgeService
 class SettingsService(BridgeService):
     """User preferences and the handful of OS-level helpers the UI needs."""
 
+    # Only links from our own link catalogue / release pages may be launched.
+    ALLOWED_URL_HOSTS = frozenset({
+        "github.com",
+        "gitlab.com",
+        "www.pcgamingwiki.com",
+        "www.qt.io",
+        "python-pillow.org",
+        "www.python.org",
+    })
+
     # -- proxy -------------------------------------------------------------
     def probe_local_proxy(self) -> str:
-        """Look for a proxy listening on the usual local ports.
+        """Look for a proxy on the usual local ports in the background.
 
-        Most proxy clients in China (Clash, v2ray, sing-box) sit on one of a
-        handful of ports; finding it saves the user from typing it in.
+        Returns "" immediately so the GUI thread never blocks; the result is
+        reported through statusMessage only. The user confirms a found proxy
+        by entering the reported address into the 自定义 proxy field (the
+        settings are never overwritten silently, §32.4).
         """
-        import socket
+        if not self._claim("proxy", "local"):
+            return ""
+        cancel = self._cancel
 
-        for port in (7897, 7890, 7891, 10809, 10808, 1080, 2080, 8889, 8080):
-            try:
-                with socket.create_connection(("127.0.0.1", port), timeout=0.25):
-                    pass
-            except OSError:
-                continue
-            address = f"http://127.0.0.1:{port}"
-            settings.set("proxy_url", address)
-            settings.set("proxy_mode", "custom")
-            self._status(self.tr("找到本地代理 {}，已切换为自定义代理").format(address), "ok")
-            return address
-        self._status(self.tr("没有在常见端口上发现本地代理"), "warn")
+        def work() -> str:
+            import socket
+
+            for port in (7897, 7890, 7891, 10809, 10808, 1080, 2080, 8889, 8080):
+                if cancel.is_set():
+                    return ""
+                try:
+                    with socket.create_connection(("127.0.0.1", port), timeout=0.25):
+                        pass
+                except OSError:
+                    continue
+                return f"http://127.0.0.1:{port}"
+            return ""
+
+        def finish(_result: Any = None) -> None:
+            self._release("proxy", "local")
+
+        def done(address: str) -> None:
+            finish()
+            if cancel.is_set():
+                return
+            if address:
+                self._status(
+                    self.tr("找到本地代理 {}，请在设置中确认后使用").format(address), "ok"
+                )
+            else:
+                self._status(self.tr("没有在常见端口上发现本地代理"), "warn")
+
+        self._submit(work, done, None, quiet=True, on_error=finish)
         return ""
 
     # -- download source ---------------------------------------------------
@@ -49,7 +80,8 @@ class SettingsService(BridgeService):
         return options
 
     def set_download_source(self, value: str) -> None:
-        settings.set("download_source", value or "auto")
+        value = (value or "").strip() or "auto"
+        settings.set("download_source", value)
         label = next(
             (item["label"] for item in self.download_sources() if item["value"] == value),
             value,
@@ -96,13 +128,24 @@ class SettingsService(BridgeService):
         open_in_file_manager(data_root())
 
     def open_url(self, url: str) -> None:
-        """Open a link in the default browser (only ever from a user click)."""
+        """Open a link in the default browser, with a strict scheme/host gate."""
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices
 
         if not url:
             return
-        QDesktopServices.openUrl(QUrl(url))
+        parsed = QUrl(url)
+        host = parsed.host().lower()
+        if (
+            not parsed.isValid()
+            or parsed.scheme().lower() not in ("http", "https")
+            or parsed.userInfo()
+            or host not in self.ALLOWED_URL_HOSTS
+        ):
+            log.warning("refused to open untrusted URL: %s", url)
+            self._status(self.tr("已拒绝打开不安全的链接"), "warn")
+            return
+        QDesktopServices.openUrl(parsed)
         log.info("opened link: %s", url)
 
     def official_links(self) -> Any:

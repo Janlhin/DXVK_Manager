@@ -12,7 +12,23 @@ presets apart instead of overwriting each other's keys.
 
 from __future__ import annotations
 
+import threading
+from collections.abc import Callable
 from typing import Any
+
+# Serializes preset read-modify-write when the settings store has no atomic
+# mutate() of its own (§33.6).
+_STORE_LOCK = threading.RLock()
+
+
+def _mutate(store: Any, key: str, fn: Callable[[Any], Any]) -> Any:
+    """Atomically apply ``fn`` to the value stored under ``key``."""
+    mutate = getattr(store, "mutate", None)
+    if callable(mutate):
+        return mutate(key, fn)
+    with _STORE_LOCK:
+        current = store.get(key, {})
+        return store.set(key, fn(current))
 
 
 def _app_settings() -> Any:
@@ -101,18 +117,29 @@ def save_preset(name: str, values: dict[str, Any], settings: Any = None) -> bool
     store = settings or _app_settings()
     if not name or is_builtin(name):
         return False
-    custom = custom_presets(store)
-    custom[name] = dict(values)
-    store.set("config_presets", custom)
+
+    def _apply(data: Any) -> dict[str, Any]:
+        custom = dict(data) if isinstance(data, dict) else {}
+        custom[name] = dict(values)
+        return custom
+
+    _mutate(store, "config_presets", _apply)
     return True
 
 
 def delete_preset(name: str, settings: Any = None) -> bool:
     """Remove a custom preset; False when it does not exist."""
     store = settings or _app_settings()
-    custom = custom_presets(store)
-    if name not in custom:
-        return False
-    del custom[name]
-    store.set("config_presets", custom)
-    return True
+    deleted = False
+
+    def _apply(data: Any) -> Any:
+        nonlocal deleted
+        custom = dict(data) if isinstance(data, dict) else {}
+        if name not in custom:
+            return data
+        del custom[name]
+        deleted = True
+        return custom
+
+    _mutate(store, "config_presets", _apply)
+    return deleted

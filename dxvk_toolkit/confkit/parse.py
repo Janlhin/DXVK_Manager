@@ -6,7 +6,16 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from .base import COMMENT_RE, KEY_RE, SECTION_RE, _clean_value, _default_example, _infer_type
+from .base import (
+    COMMENT_RE,
+    KEY_RE,
+    SECTION_RE,
+    VALID_KEY_RE,
+    _clean_value,
+    _default_example,
+    _dxvk_value,
+    _infer_type,
+)
 from .curate import _FORK_CONF
 from .model import ConfModel, Member, OptionGroup
 from .validate import (
@@ -16,16 +25,54 @@ from .validate import (
     validate_section_name,
 )
 
+KEY_ALIASES: tuple[tuple[str, ...], ...] = (
+    ("syncInterval", "presentInterval"),
+    ("maxFrameRate", "maxFrameRate"),
+    ("maxFrameLatency", "maxFrameLatency"),
+    ("enableHDR", "hdr"),
+)
+
+# Canonical section names used by our own generated files as "# [dxvk]" style
+# headings. Any other [name] header is DXVK's per-executable conditional section.
+_STANDARD_SECTIONS = frozenset({"dxvk", "dxgi", "d3d9", "d3d11", "d3d8"})
+
+ALIAS_TO_CANONICAL: dict[str, str] = {
+    alias: group[0] for group in KEY_ALIASES for alias in group
+}
+
+
+def canonical_key(key: str) -> str:
+    """Map a key (or one of its aliases) onto its canonical group key."""
+    return ALIAS_TO_CANONICAL.get(key, key)
+
 
 def _alias_group(key: str) -> list[str]:
+    canonical = canonical_key(key)
     for group in KEY_ALIASES:
-        if key in group:
+        if canonical == group[0]:
             return list(group)
-    return [key]
+    return [canonical]
+
+
+class ConfigValues(dict):
+    """Imported option values with per-section detail and conflict notices.
+
+    It is a plain ``dict`` for all existing callers. When a single option was
+    set to different values in different sections, ``section_values`` keeps
+    every qualified ``section.key`` so :func:`build_conf` can write them back
+    without folding one section into another, and ``conflicts`` lists the
+    differences for callers that want to warn the user.
+    """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.section_values: dict[str, Any] = {}
+        self.conflicts: list[str] = []
 
 
 def parse_conf_text(text: str) -> tuple[dict[str, list[Member]], list[Member], list[str]]:
     """Parse the reference document into sections, an ordered list and order."""
+    text = text.lstrip("\ufeff")
     validate_conf_text(text)
     sections: dict[str, list[Member]] = {}
     ordered: list[Member] = []
@@ -36,7 +83,9 @@ def parse_conf_text(text: str) -> tuple[dict[str, list[Member]], list[Member], l
     last_comments: list[str] = []
     last_raw: list[str] = []
 
-    for line_no, line in enumerate(text.splitlines(), start=1):
+    # DXVK splits on '\n' only (a trailing '\r' from CRLF is whitespace).
+    for line_no, raw in enumerate(text.split("\n"), start=1):
+        line = raw.lstrip("\ufeff")
         section_match = SECTION_RE.match(line)
         if section_match:
             section = section_match.group(1).strip()
@@ -49,9 +98,9 @@ def parse_conf_text(text: str) -> tuple[dict[str, list[Member]], list[Member], l
 
         key_match = KEY_RE.match(line)
         # A bracketed line that is not a valid section header is malformed
-        # (e.g. an empty ``[]`` or one containing ``]``) and must be rejected
-        # rather than silently ignored.
-        if line.strip().startswith("[") and line.strip().endswith("]"):
+        # (e.g. an empty ``[]``, ``[dxvk] # comment`` or one containing ``]``)
+        # and must be rejected rather than silently ignored.
+        if line.strip().startswith("["):
             raise ValidationError(
                 f"line {line_no}: malformed section header {line.strip()!r}"
             )
@@ -98,32 +147,34 @@ def parse_conf_text(text: str) -> tuple[dict[str, list[Member]], list[Member], l
 
 
 def consolidate(ordered: Sequence[Member]) -> list[OptionGroup]:
-    """Collapse repeated/aliased keys into one control per option."""
+    """Collapse aliases and repeated keys into one control per option (O(n)).
+
+    Members are indexed once by canonical key and visited in document order,
+    so duplicate ``section.key`` lines cannot produce duplicate groups or
+    duplicate config lines.
+    """
+    by_key: dict[str, list[tuple[int, Member]]] = {}
+    for index, member in enumerate(ordered):
+        by_key.setdefault(canonical_key(member.key), []).append((index, member))
+
     groups: list[OptionGroup] = []
     used: set[int] = set()
-
     for index, member in enumerate(ordered):
         if index in used:
             continue
-        aliases = _alias_group(member.key)
-        same_doc = [
-            other
-            for other in ordered
-            if other.key in aliases
-            and (
-                (not member.comment and not other.comment)
-                or (member.comment and other.comment and member.comment == other.comment)
-            )
-        ]
+        canonical = canonical_key(member.key)
         members: list[Member] = []
+        seen_qualified: set[str] = set()
         kind = member.type
         example = member.example
         comment = member.comment
-        for other in same_doc:
-            position = ordered.index(other)
+        for position, other in by_key[canonical]:
             if position in used:
                 continue
             used.add(position)
+            if other.qualified in seen_qualified:
+                continue
+            seen_qualified.add(other.qualified)
             members.append(other)
             if kind != other.type:
                 if {kind, other.type} == {"boolean", "number"}:
@@ -136,7 +187,7 @@ def consolidate(ordered: Sequence[Member]) -> list[OptionGroup]:
                 comment = other.comment
         groups.append(
             OptionGroup(
-                key=member.key,
+                key=canonical,
                 members=members or [member],
                 type=kind,
                 example=example or _default_example(kind),
@@ -167,57 +218,116 @@ def build_model(text: str, *, source: str = "", path: Path | None = None) -> Con
     )
 
 
-def parse_config_values(text: str, model: ConfModel) -> tuple[dict[str, Any], list[str]]:
+def _known_aliases(model: ConfModel) -> dict[str, str]:
+    """Map every known key and alias onto its canonical group key."""
+    aliases: dict[str, str] = {}
+    for group in model.groups:
+        canonical = canonical_key(group.key)
+        aliases[canonical] = canonical
+        for alias in _alias_group(canonical):
+            aliases[alias] = canonical
+        for member in group.members:
+            aliases.setdefault(member.key, canonical)
+    return aliases
+
+
+def parse_config_values(
+    text: str, model: ConfModel, *, exe_name: str | None = None
+) -> tuple[ConfigValues, list[str]]:
     """Read an existing dxvk.conf and return the options it actually sets.
 
-    Returns (values, unknown_keys). Commented lines and section headers are
-    skipped; a boolean set to False is reported as not-set because the export
-    side cannot express False either (an omitted line means the same thing).
+    Commented lines are skipped; values follow DXVK's parseUserConfigLine
+    rules (quotes toggle and are stripped, unquoted whitespace ends the value,
+    backslashes are literal). Explicit ``False`` booleans are preserved so
+    default-true options can be turned off.
+
+    ``[exeName]`` headers are DXVK's per-application conditional sections:
+    unless ``exe_name`` matches, their lines are not imported. Known section
+    headers such as ``[dxvk]`` remain global. Per-section differences are kept
+    in ``values.section_values`` and noted in ``values.conflicts``.
     """
+    text = text.lstrip("\ufeff")
     validate_conf_text(text)
-    known = {group.key: group for group in model.groups}
-    values: dict[str, Any] = {}
+    alias_map = _known_aliases(model)
+    known = {canonical_key(group.key): group for group in model.groups}
+    group_sections = {
+        canonical_key(group.key): {member.section for member in group.members}
+        for group in model.groups
+    }
+    known_sections = _STANDARD_SECTIONS | set(model.sections)
+    values = ConfigValues()
+    section_values: dict[str, Any] = {}
+    seen_qualified: set[str] = set()
     unknown: list[str] = []
+    section_count = 0
+    option_count = 0
+    active = True
 
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line[0] in "#;":
+    for line_no, raw in enumerate(text.split("\n"), start=1):
+        line = raw.lstrip("\ufeff")
+        stripped = line.strip()
+        if not stripped or stripped[0] in "#;":
             continue
-        if line.startswith("[") and line.endswith("]"):
+        if stripped[0] == "[":
+            match = SECTION_RE.match(line)
+            if not match:
+                raise ValidationError(
+                    f"line {line_no}: malformed section header {stripped!r}"
+                )
+            header = match.group(1).strip()
+            validate_section_name(header, line=line_no)
+            section_count += 1
+            active = header in known_sections or (
+                exe_name is not None and header == exe_name
+            )
             continue
-        if "=" not in line:
+        if not active:
             continue
-        key_part, _, value_part = line.partition("=")
-        key_part = key_part.strip()
-        if "." not in key_part:
-            continue
-        _section, _, key = key_part.rpartition(".")
-        key = key.strip()
-        value = value_part.strip()
 
-        group = known.get(key)
-        if group is None:
-            if key:
-                unknown.append(key_part)
+        eq = stripped.find("=")
+        if eq < 0:
+            continue
+        # DXVK reads only [A-Za-z0-9_.] for the key, then requires '='.
+        key_part = stripped[:eq].strip()
+        if not VALID_KEY_RE.match(key_part):
+            continue
+        section, dot, key = key_part.partition(".")
+        if not dot or not section or not key:
+            continue
+        option_count += 1
+
+        canonical = alias_map.get(key)
+        if canonical is None or section not in group_sections[canonical]:
+            unknown.append(key_part)
             continue
 
+        group = known[canonical]
+        value = _dxvk_value(stripped[eq + 1:])
         if group.type == "boolean":
-            if value.strip('"').lower() in ("true", "1", "yes", "on"):
-                values[key] = True
-            continue
+            lowered = value.lower()
+            if lowered == "true":
+                parsed: Any = True
+            elif lowered == "false":
+                parsed = False
+            else:
+                continue
+        else:
+            if value == "":
+                continue
+            parsed = value
 
-        cleaned = value
-        if len(cleaned) >= 2 and cleaned.startswith('"') and cleaned.endswith('"'):
-            cleaned = cleaned[1:-1]
-        if cleaned != "":
-            values[key] = cleaned
+        qualified = f"{section}.{key}"
+        if qualified not in seen_qualified:
+            seen_qualified.add(qualified)
+            section_values[qualified] = parsed
+        if canonical not in values:
+            values[canonical] = parsed
+        elif values[canonical] != parsed:
+            values.conflicts.append(
+                f"{canonical}: conflicting values across sections "
+                f"({values[canonical]!r} vs {parsed!r} in {qualified})"
+            )
 
+    validate_model_counts(section_count, option_count)
+    values.section_values = section_values
     return values, unknown
-
-
-KEY_ALIASES: tuple[tuple[str, ...], ...] = (
-    ("syncInterval", "presentInterval"),
-    ("maxFrameRate", "maxFrameRate"),
-    ("maxFrameLatency", "maxFrameLatency"),
-    ("enableHDR", "hdr"),
-)

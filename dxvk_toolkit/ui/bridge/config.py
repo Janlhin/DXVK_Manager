@@ -47,7 +47,9 @@ class ConfigService(BridgeService):
             self._host.config.set_groups(model.groups)
             stored = str(settings.get("config_mode") or "simple")
             self._host.config.apply_filter("", stored if stored in confspec.MODES else "simple")
-            self._host.configTargetChanged.emit(self._target, self._target_name)
+            # Loading the catalogue is not a target switch: refresh the name
+            # only so QML never jumps back to the config page (§32.3).
+            self._host.configTargetNameChanged()
             source = str(model.source_path) if model.source_path else self.tr("未找到参考文件")
             self._status(
                 self.tr("共 {} 个选项（{}）").format(len(model.groups), source),
@@ -107,15 +109,27 @@ class ConfigService(BridgeService):
         )
         if not path:
             return ""
+        source = Path(path)
         try:
-            text = Path(path).read_text(encoding="utf-8", errors="replace")
-        except OSError as exc:
-            self._status(self.tr("读取失败：{}").format(exc), "error")
+            size = source.stat().st_size
+            if size > confspec.MAX_CONF_BYTES:
+                self._status(
+                    self.tr("导入失败：文件超过 {} 字节上限").format(confspec.MAX_CONF_BYTES),
+                    "error",
+                )
+                return ""
+            # Read at most the allowed byte count, never an unbounded file.
+            raw = source.read_bytes()[:confspec.MAX_CONF_BYTES]
+            text = raw.decode("utf-8", errors="replace")
+            values, unknown = confspec.parse_config_values(text, model)
+        except (confspec.ValidationError, OSError) as exc:
+            self._status(self.tr("导入失败：{}").format(exc), "error")
             return ""
-        values, unknown = confspec.parse_config_values(text, model)
         self._host.config.apply_values(values)
-        settings.set("last_export_dir", str(Path(path).parent))
-        summary = self.tr("已从 {} 导入 {} 个选项").format(Path(path).name, len(values))
+        # Imported selections must survive a target switch or an app restart.
+        config_store.persist_target_values(self._target, self._host.config.values)
+        settings.set("last_export_dir", str(source.parent))
+        summary = self.tr("已从 {} 导入 {} 个选项").format(source.name, len(values))
         if unknown:
             summary += self.tr("，另有 {} 个选项不在参考文件里（已忽略）").format(len(unknown))
         self._status(summary, "ok")
@@ -178,18 +192,23 @@ class ConfigService(BridgeService):
 
     def set_config_target(self, game_key: str, name: str = "") -> None:
         """Point the config editor at the shared default ("") or one game."""
-        self._target = game_key or ""
-        self._target_name = name or (self.tr("默认配置") if not game_key else game_key)
+        new_target = game_key or ""
+        switched = new_target != self._target
+        self._target = new_target
+        self._target_name = name or (self.tr("默认配置") if not new_target else new_target)
         model = self._model_data
-        if model is not None and game_key:
-            stored = settings.get(config_store.store_key(game_key))
+        if model is not None and new_target:
+            stored = settings.get(config_store.store_key(new_target))
             if stored is None:
                 # First edit of this game: start from a copy of the default so
                 # the game inherits today's default instead of a blank page.
                 values = config_store.load_target_values("")
-                config_store.persist_target_values(game_key, values)
+                config_store.persist_target_values(new_target, values)
         self._reload_target()
-        self._host.configTargetChanged.emit(self._target, self._target_name)
+        if switched:
+            self._host.configTargetChanged.emit(self._target, self._target_name)
+        else:
+            self._host.configTargetNameChanged()
 
     def current_target(self) -> str:
         return self._target
@@ -252,7 +271,7 @@ class ConfigService(BridgeService):
             applied += 1
         config_store.persist_target_values(self._target, self._host.config.values)
         self._reload_target()
-        self._host.configTargetChanged.emit(self._target, self._target_name)
+        self._host.configTargetNameChanged()
         return applied
 
     def list_presets(self) -> Any:
@@ -277,7 +296,7 @@ class ConfigService(BridgeService):
         self._host.config.values = {}
         config_store.persist_target_values(self._target, {})
         self._reload_target()
-        self._host.configTargetChanged.emit(self._target, self._target_name)
+        self._host.configTargetNameChanged()
 
     def reset_config_to_default(self) -> None:
         """Copy the shared default over the current game's own config."""
@@ -287,7 +306,7 @@ class ConfigService(BridgeService):
         self._host.config.values = dict(values)
         config_store.persist_target_values(self._target, values)
         self._reload_target()
-        self._host.configTargetChanged.emit(self._target, self._target_name)
+        self._host.configTargetNameChanged()
 
     def toggle_section(self, label: str) -> None:
         self._host.config.toggleSection(label)
@@ -304,4 +323,5 @@ class ConfigService(BridgeService):
             self._target_name = game.name if game is not None else self._target
         else:
             self._target_name = self.tr("默认配置")
-        self._host.configTargetChanged.emit(self._target, self._target_name)
+        # Name-only refresh: main.qml only navigates on an actual target switch.
+        self._host.configTargetNameChanged()
