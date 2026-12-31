@@ -369,7 +369,16 @@ def d3d_name_hits(path: str | os.PathLike[str]) -> set[str]:
 # probe misses them and breaks root detection and the foreign-install guard.
 # The whole file is scanned through file_buffer (mmap for large files); results
 # are memoised per file identity because the UI asks repeatedly.
-_DXVK_PROBE_CACHE: dict[str, tuple[int, int, bool]] = {}
+#
+# The probe marker is the banner tag "DXVK:" (fingerprint.py embeds it as
+# b"\x00DXVK: \x00v<version>\x00"), not the bare four letters: unrelated
+# binaries may carry a plain "DXVK" string, and a false positive here would
+# misdirect installer root localisation and block installs through the
+# foreign-install guard. fingerprint.is_dxvk keeps accepting the bare tag so
+# unusual builds still surface in the fingerprint UI - this probe is
+# deliberately stricter because it gates mutating operations.
+_DXVK_PROBE_MARKER = b"DXVK:"
+_DXVK_PROBE_CACHE: dict[tuple[str, int], tuple[int, int, bool]] = {}
 
 
 def looks_like_dxvk(path: str | os.PathLike[str], probe_bytes: int = 0) -> bool:
@@ -379,7 +388,7 @@ def looks_like_dxvk(path: str | os.PathLike[str], probe_bytes: int = 0) -> bool:
     limits the search to the first ``probe_bytes`` bytes for callers that want
     a bounded prefix probe.
     """
-    key = os.path.normcase(os.path.abspath(str(path)))
+    key = (os.path.normcase(os.path.abspath(str(path))), probe_bytes)
     try:
         info = os.stat(path)
     except OSError:
@@ -390,10 +399,13 @@ def looks_like_dxvk(path: str | os.PathLike[str], probe_bytes: int = 0) -> bool:
     try:
         if probe_bytes > 0:
             with open(path, "rb") as handle:
-                result = b"DXVK" in handle.read(probe_bytes)
+                result = _DXVK_PROBE_MARKER in handle.read(probe_bytes)
         else:
             with file_buffer(path) as data:
-                result = b"DXVK" in data
+                # mmap.__contains__ is unreliable on some Windows CPython
+                # builds (returns False for present bytes); find() works on
+                # both bytes and mmap views.
+                result = data.find(_DXVK_PROBE_MARKER) != -1
     except OSError:
         return False
     _DXVK_PROBE_CACHE[key] = (int(info.st_mtime), info.st_size, result)
