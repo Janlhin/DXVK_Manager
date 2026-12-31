@@ -30,12 +30,31 @@ ApplicationWindow {
     property string statusKind: "info"
     property string currentFileName: ""
     property string uiLang: bridge.getSetting("ui_lang") || "zh"
+    property bool unsavedChanges: false
+    property bool closingConfirmed: false
+
+    onClosing: function (closeEvent) {
+        if (window.closingConfirmed || !bridge.isModified()) {
+            closeEvent.accept()
+            return
+        }
+        if (bridge.confirmDiscardChanges()) {
+            window.closingConfirmed = true
+            closeEvent.accept()
+        } else {
+            closeEvent.reject()
+        }
+    }
 
     Connections {
         target: bridge
         function onStatusMessage(text, kind) {
             window.statusText = text
             window.statusKind = kind
+            window.unsavedChanges = bridge.isModified()
+        }
+        function onModifiedChanged(modified) {
+            window.unsavedChanges = modified
         }
         function onFileOpened(path, name) {
             window.currentFileName = name
@@ -101,14 +120,17 @@ ApplicationWindow {
                 Shared.MiniButton {
                     Layout.alignment: Qt.AlignVCenter
                     text: qsTr("打开文件…")
-                    onClicked: bridge.importConfig()
+                    onClicked: configPage.importMessage = bridge.importConfig()
                 }
 
                 Shared.MiniButton {
                     Layout.alignment: Qt.AlignVCenter
                     text: qsTr("保存")
                     visible: window.currentFileName !== ""
-                    onClicked: bridge.saveFile()
+                    onClicked: {
+                        bridge.saveFile()
+                        configPage.refreshPreview()
+                    }
                 }
             }
         }

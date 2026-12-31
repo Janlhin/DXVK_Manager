@@ -103,10 +103,20 @@ Dialog {
         var rows = downloadedRows.concat(pendingRows)
         sheet.versionRows = rows
         versionPicker.model = rows
-        // Default to the newest downloaded version, else the newest known one.
+        // Keep the user's current choice when it is still present (for
+        // example the older version that just finished downloading); only
+        // fall back to the newest downloaded / known version otherwise.
+        var previous = sheet.version
         var pick = -1
-        for (var k = 0; k < rows.length; k++) {
-            if (rows[k].installed) { pick = k; break }
+        if (previous !== "") {
+            for (var p = 0; p < rows.length; p++) {
+                if (rows[p].name === previous) { pick = p; break }
+            }
+        }
+        if (pick < 0) {
+            for (var k = 0; k < rows.length; k++) {
+                if (rows[k].installed) { pick = k; break }
+            }
         }
         if (pick < 0 && rows.length > 0)
             pick = 0
@@ -362,6 +372,7 @@ Dialog {
                         onActivated: {
                             sheet.kind = sheet.kindValues[currentIndex]
                             sheet.remote = []
+                            sheet.version = ""
                             sheet.applyKind()
                             bridge.loadVersions(sheet.kind, false)
                         }
@@ -636,6 +647,9 @@ Dialog {
         anchors.centerIn: parent
         width: Math.min(parent.width - 120, 460)
         padding: Th.space5
+        // Nothing written by the dialog itself resets the checkbox; without
+        // this a "no artifacts" choice leaks into the next game's removal.
+        onOpened: artifactsBox.checked = true
         Overlay.modal: Rectangle { color: "#99000000" }
         background: Rectangle {
             radius: Th.radiusCard

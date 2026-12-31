@@ -72,6 +72,7 @@ def set_language(lang: str) -> None:
         return
     qm = _catalogue_path()
     if not qm.is_file():
+        print(f"translation catalogue not found: {qm}", file=sys.stderr)
         if _engine is not None:
             _engine.retranslate()
         return
@@ -79,6 +80,8 @@ def set_language(lang: str) -> None:
     if translator.load(str(qm)):
         app.installTranslator(translator)
         _current_translator = translator
+    else:
+        print(f"failed to load translation catalogue: {qm}", file=sys.stderr)
     if _engine is not None:
         _engine.retranslate()
 
@@ -90,6 +93,9 @@ def run(argv: list[str] | None = None) -> int:
     QQuickStyle.setStyle("Basic")
 
     app = QApplication(argv if argv is not None else sys.argv)
+    global _engine, _current_translator
+    _engine = None
+    _current_translator = None
     set_language(str(settings.get("ui_lang") or "zh"))
     app.setPalette(dark_palette())
     app.setApplicationName(APP_NAME)
@@ -97,7 +103,6 @@ def run(argv: list[str] | None = None) -> int:
     app.setOrganizationName("dxvk-toolkit")
 
     engine = QQmlApplicationEngine()
-    global _engine
     _engine = engine
     # The bridge is parented to the application so it outlives this function:
     # the QML bindings call into it, and a bridge that is garbage collected
@@ -108,16 +113,22 @@ def run(argv: list[str] | None = None) -> int:
     context.setContextProperty("configModel", bridge.config)
     engine.addImportPath(str(QML_DIR))
 
-    engine.load(QUrl.fromLocalFile(str(QML_DIR / "StandaloneMain.qml")))
-    if not engine.rootObjects():
-        return 1
     try:
+        engine.load(QUrl.fromLocalFile(str(QML_DIR / "StandaloneMain.qml")))
+        if not engine.rootObjects():
+            print(f"failed to load QML: {engine.errorString()}", file=sys.stderr)
+            return 1
         return app.exec()
     finally:
-        _shutdown(engine, app)
+        _shutdown(engine, app, bridge)
+        _engine = None
+        if _current_translator is not None:
+            app.removeTranslator(_current_translator)
+            _current_translator = None
 
 
-def _shutdown(engine: QQmlApplicationEngine, app: QApplication) -> None:
+def _shutdown(engine: QQmlApplicationEngine, app: QApplication,
+              bridge: ConfiguratorBridge) -> None:
     """Close the window before the bridge goes away.
 
     Destroying the QML objects while the bridge is still alive keeps the
@@ -130,6 +141,9 @@ def _shutdown(engine: QQmlApplicationEngine, app: QApplication) -> None:
         root.deleteLater()
     app.processEvents()
     engine.clearComponentCache()
+    # The asynchronous reference loader may still be parsing; quitting while
+    # its QThread is alive makes Qt abort the process on the way out.
+    bridge.wait_for_reference_loader()
 
 
-__all__ = ["run", "QML_DIR"]
+__all__ = ["QML_DIR", "run"]

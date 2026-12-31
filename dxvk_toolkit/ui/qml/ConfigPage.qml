@@ -68,8 +68,17 @@ Item {
 
     function syncTargetPicker() {
         for (var i = 0; i < page.targetList.length; i++)
-            if (page.targetList[i].key === page.gameKey)
+            if (page.targetList[i].key === page.gameKey) {
                 contextBar.targetIndex = i
+                return
+            }
+        // The selected game disappeared from the library: fall back to the
+        // shared default so the picker and the preview agree on the target.
+        page.gameKey = ""
+        page.gameName = ""
+        contextBar.targetIndex = 0
+        page.previewDirty = true
+        page.refreshStatus()
     }
 
     function openForGame(key, name) {
@@ -113,8 +122,13 @@ Item {
 
     function setMode(value) {
         page.mode = value
+        // Simple mode uses purpose keys while advanced/full use section keys;
+        // carrying the old rail selection over would hide every option. The
+        // rail's currentSection is bound to page.currentSection, so clearing
+        // this also clears rail.currentSection.
+        page.currentSection = ""
         bridge.setSetting("config_mode", value)
-        bridge.filterConfig(toolbar.searchText, value, page.currentSection)
+        bridge.filterConfig(toolbar.searchText, value, "")
         page.previewDirty = true
     }
 

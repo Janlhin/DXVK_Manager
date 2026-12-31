@@ -78,15 +78,37 @@ Item {
             }
             // Keep the open detail panel in step with a delete/download that
             // just finished, so the 删除 button enables/disables correctly.
+            // Replace the object instead of mutating a plain property: var
+            // property mutations do not re-evaluate QML bindings.
             if (page.selected !== null)
-                page.selected.installed = page.installedHere.indexOf(
-                    page.kind === "gplasync" ? page.selected.version.replace(/^v/, "") : page.selected.version) !== -1
+                page.selected = Object.assign({}, page.selected, {
+                    installed: page.installedHere.indexOf(
+                        page.kind === "gplasync" ? page.selected.version.replace(/^v/, "") : page.selected.version) !== -1
+                })
         }
 
         function onProgressChanged(fraction, label) {
             progress.visible = fraction >= 0
             progress.value = fraction >= 0 ? fraction : 0
             progress.label = label
+        }
+
+        // The page is created before the asynchronous game scan finishes, so
+        // Component.onCompleted alone leaves the "直接应用到游戏" list empty.
+        function onGamesReady(count) {
+            page.gameChoices = bridge.gameOptions()
+        }
+        function onLanguageChanged() {
+            page.gameChoices = bridge.gameOptions()
+        }
+        // A failed download emits statusMessage(error) without resetting the
+        // progress bar; clear it here so the next download starts clean.
+        function onStatusMessage(text, kind) {
+            if (kind === "error") {
+                progress.visible = false
+                progress.value = 0
+                page.loading = false
+            }
         }
     }
 

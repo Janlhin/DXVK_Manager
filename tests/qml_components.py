@@ -144,7 +144,7 @@ def main() -> int:
     bridge = Bridge()
 
     files = sorted(QML_DIR.rglob("*.qml"))
-    print(f"loading {len(files)} QML components off screen:")
+    print(f"loading {len(files)} QML components off screen:", flush=True)
     for path in files:
         problems.clear()
         source = path
@@ -174,7 +174,7 @@ def main() -> int:
                 detail = problems[0].split("] ")[-1][:170] if problems else "no root object"
                 FAILURES.append(f"{path.name}: {detail}")
             print(f"  [{'OK  ' if ok else 'FAIL'}] {path.name}"
-                  f"{(' - ' + detail) if detail else ''}")
+                  f"{(' - ' + detail) if detail else ''}", flush=True)
         finally:
             if engine is not None:
                 _release_engine(engine, app)
@@ -191,7 +191,8 @@ def main() -> int:
 
     standalone_bridge = ConfiguratorBridge()
     standalone_files = sorted(STANDALONE_QML_DIR.rglob("*.qml"))
-    print(f"loading {len(standalone_files)} standalone QML components off screen:")
+    print(f"loading {len(standalone_files)} standalone QML components off screen:",
+          flush=True)
     for path in standalone_files:
         problems.clear()
         engine = None
@@ -208,18 +209,54 @@ def main() -> int:
                 detail = problems[0].split("] ")[-1][:170] if problems else "no root object"
                 FAILURES.append(f"standalone/{path.name}: {detail}")
             print(f"  [{'OK  ' if ok else 'FAIL'}] {path.name}"
-                  f"{(' - ' + detail) if detail else ''}")
+                  f"{(' - ' + detail) if detail else ''}", flush=True)
         finally:
             if engine is not None:
                 _release_engine(engine, app)
 
+    # The standalone page loads the reference catalogue on a QThread whose
+    # ``ready`` reaches ``thread.quit()`` through a queued connection on the
+    # GUI thread. This script never runs the event loop, so the queued events
+    # must be pumped by hand or the worker's loop never ends and Qt aborts
+    # the whole process on exit ("QThread: Destroyed while thread is still
+    # running") - which, with stdout block-buffered on CI, would also discard
+    # every result line printed so far.
+    import time as _time
+
+    t0 = _time.monotonic()
+    while True:
+        thread = getattr(standalone_bridge, "_load_thread", None)
+        if thread is None:
+            print("  loader: thread cleared", flush=True)
+            break
+        running = thread.isRunning()
+        model_set = getattr(standalone_bridge, "_model", None) is not None
+        err = str(getattr(standalone_bridge, "_reference_error", ""))[:60]
+        print(
+            f"  loader: running={running} model_set={model_set} err={err!r}",
+            flush=True,
+        )
+        if not running:
+            break
+        if _time.monotonic() - t0 > 12:
+            print("  loader: still running after 12s - forcing quit",
+                  flush=True)
+            thread.quit()
+            thread.wait(3000)
+            print(f"  loader: after force-quit running={thread.isRunning()}",
+                  flush=True)
+            break
+        app.processEvents()
+        thread.wait(100)
+
     if FAILURES:
-        print(f"\nresult: FAIL ({len(FAILURES)} problems)")
+        print(f"\nresult: FAIL ({len(FAILURES)} problems)", flush=True)
         for item in FAILURES:
-            print(f"  - {item}")
+            print(f"  - {item}", flush=True)
         return 2
 
-    print(f"\nresult: PASS ({len(files) + len(standalone_files)} components)")
+    print(f"\nresult: PASS ({len(files) + len(standalone_files)} components)",
+          flush=True)
     return 0
 
 

@@ -42,6 +42,7 @@ Item {
 
     // --- storage & cleanup ----------------------------------------------
     property var storageStats: ({})
+    property bool testingConnection: false
 
     function humanSize(bytes) {
         var v = bytes || 0
@@ -56,9 +57,29 @@ Item {
 
     Component.onCompleted: bridge.requestCacheStats()
 
+    // getSetting has no NOTIFY signal, so a toggle shared with the config
+    // page must be re-read when this page becomes visible again.
+    onVisibleChanged: if (visible && commentsSwitch) commentsSwitch.checked = bridge.getSetting("conf_comments") !== false
+
     Connections {
         target: bridge
         function onCacheStatsReady(stats) { page.storageStats = stats }
+        // A fresh cache emits versionsReady without statusMessage, so the
+        // "测试中…" label would otherwise stay stuck forever.
+        function onVersionsReady(payload) {
+            if (page.testingConnection) {
+                page.testingConnection = false
+                netStatus.text = qsTr("测试连接") + "：" + (payload.releases || []).length
+                netStatus.color = Th.ok
+            }
+        }
+        function onStatusMessage(text, kind) {
+            if (page.testingConnection && (kind === "error" || kind === "ok")) {
+                page.testingConnection = false
+                netStatus.text = text
+                netStatus.color = kind === "error" ? Th.error : Th.ok
+            }
+        }
     }
 
     Flickable {
@@ -306,7 +327,9 @@ Item {
                             text: qsTr("测试连接")
                             padding: 8
                             onClicked: {
+                                page.testingConnection = true
                                 netStatus.text = qsTr("测试中…")
+                                netStatus.color = Th.textDim
                                 // @Slot(str, bool): Qt cannot see Python
                                 // defaults, so pass both arguments.
                                 bridge.loadVersions("dxvk", false)
