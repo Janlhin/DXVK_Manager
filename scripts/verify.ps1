@@ -12,20 +12,36 @@ $env:PYTHONIOENCODING = 'utf-8'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $RepoRoot
 
-$PyExe = 'python'
+function Test-DevPython {
+    param([string]$Exe, [string[]]$Pre = @())
+    $probe = @() + $Pre + @('-c', 'import sys; assert sys.version_info >= (3, 11); import pytest, ruff, pyright')
+    & $Exe @probe 2>$null
+    return ($LASTEXITCODE -eq 0)
+}
+
+# 启动.ps1 创建的 .venv 只含运行时 GUI 依赖；仅当它具备开发依赖时才选用。
+$PyExe = ''
 $PyArgs = @()
+$candidates = @()
 $venvPython = Join-Path $RepoRoot '.venv\Scripts\python.exe'
 if (Test-Path -LiteralPath $venvPython) {
-    $PyExe = $venvPython
-} else {
-    $launcher = Get-Command py -ErrorAction SilentlyContinue
-    if ($null -ne $launcher) {
-        & py -3 -c 'import sys' 2>$null
-        if ($LASTEXITCODE -eq 0) {
-            $PyExe = 'py'
-            $PyArgs = @('-3')
-        }
+    $candidates += @{ Exe = $venvPython; Pre = @() }
+}
+if ($null -ne (Get-Command py -ErrorAction SilentlyContinue)) {
+    $candidates += @{ Exe = 'py'; Pre = @('-3') }
+}
+$candidates += @{ Exe = 'python'; Pre = @() }
+foreach ($candidate in $candidates) {
+    if (Test-DevPython -Exe $candidate.Exe -Pre $candidate.Pre) {
+        $PyExe = $candidate.Exe
+        $PyArgs = @() + $candidate.Pre
+        break
     }
+}
+if (-not $PyExe) {
+    Write-Host '[错误] 未找到含开发依赖（pytest / ruff / pyright）的 Python 3.11+ 解释器。'
+    Write-Host '请安装开发依赖：python -m pip install -r config/requirements-dev.txt'
+    exit 1
 }
 Write-Host ("interpreter: {0} {1}" -f $PyExe, ($PyArgs -join ' '))
 

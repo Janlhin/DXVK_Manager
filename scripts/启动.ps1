@@ -50,11 +50,18 @@ function Show-LogTail {
     }
 }
 
+function Wait-IfInteractive {
+    if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+        Read-Host '按回车键退出' | Out-Null
+    }
+}
+
 # Python 统一表示为「可执行文件 + 版本前缀参数」，例如 py + -3.13。
+# Pillow>=13.0.0 与 requires-python >=3.11 要求解释器不低于 3.11。
 function Test-Python {
     param([string]$Exe, [string[]]$Pre = @())
     if (-not (Get-Command $Exe -ErrorAction SilentlyContinue)) { return $false }
-    $probe = @() + $Pre + @('-c', 'import sys')
+    $probe = @() + $Pre + @('-c', 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)')
     & $Exe @probe 2>$null
     return ($LASTEXITCODE -eq 0)
 }
@@ -63,13 +70,19 @@ $PyExe = $null
 $PyPre = @()
 
 if (Test-Path -LiteralPath $VenvPy) {
-    $PyExe = $VenvPy
+    if (Test-Python -Exe $VenvPy) {
+        $PyExe = $VenvPy
+    } else {
+        Write-Host '[错误] 现有 .venv 的 Python 版本低于 3.11。'
+        Write-Host '请删除 .venv 后重新运行本脚本，以使用 Python 3.11+ 重建。'
+        Wait-IfInteractive
+        exit 1
+    }
 } else {
     $candidates = @(
         @{ Exe = 'py';      Pre = @('-3.13') },
         @{ Exe = 'py';      Pre = @('-3.12') },
         @{ Exe = 'py';      Pre = @('-3.11') },
-        @{ Exe = 'py';      Pre = @('-3.10') },
         @{ Exe = 'python';  Pre = @() },
         @{ Exe = 'python3'; Pre = @() }
     )
@@ -83,10 +96,10 @@ if (Test-Path -LiteralPath $VenvPy) {
 }
 
 if (-not $PyExe) {
-    Write-Host '[错误] 未找到 Python 3.10 或更高版本。'
+    Write-Host '[错误] 未找到 Python 3.11 或更高版本。'
     Write-Host '请到 https://www.python.org/downloads 安装，并勾选 "Add python.exe to PATH"。'
     Write-Host '安装完成后重新运行本脚本。'
-    Read-Host '按回车键退出'
+    Wait-IfInteractive
     exit 1
 }
 
@@ -101,24 +114,37 @@ if (-not (Test-Path -LiteralPath $VenvPy)) {
         Write-Host ''
         Write-Host '[错误] 创建虚拟环境失败，详情见 安装日志.txt：'
         Show-LogTail -Path $InstallLog
-        Read-Host '按回车键退出'
+        Wait-IfInteractive
         exit 1
     }
 }
 Write-Host "使用环境：$VenvPy"
 
 & $VenvPy -c 'import PySide6' 2>$null
-if ($LASTEXITCODE -ne 0) {
+$hasPySide = ($LASTEXITCODE -eq 0)
+& $VenvPy -c 'import PIL' 2>$null
+$hasPillow = ($LASTEXITCODE -eq 0)
+if (-not $hasPySide -or -not $hasPillow) {
+    $missing = @()
+    if (-not $hasPySide) { $missing += 'PySide6' }
+    if (-not $hasPillow) { $missing += 'Pillow' }
     Write-Host ''
-    Write-Host '[准备] 安装图形界面依赖 PySide6 + Pillow（首次需联网，约 1-2 分钟，勿关窗口）...'
+    Write-Host ('[准备] 安装图形界面依赖 {0}（首次需联网，约 1-2 分钟，勿关窗口）...' -f ($missing -join ' + '))
     Invoke-Logged -Exe $VenvPy -ArgList @('-m', 'pip', 'install', '--upgrade', 'pip') -LogFile $InstallLog -Append | Out-Null
-    $code = Invoke-Logged -Exe $VenvPy -ArgList @('-m', 'pip', 'install', 'PySide6', 'Pillow') -LogFile $InstallLog -Append
+    $code = Invoke-Logged -Exe $VenvPy -ArgList (@('-m', 'pip', 'install') + $missing) -LogFile $InstallLog -Append
     if ($code -ne 0) {
         Write-Host ''
         Write-Host '[错误] 依赖安装失败，多为网络或代理问题。详情见 安装日志.txt：'
         Show-LogTail -Path $InstallLog
         Write-Host '把上方内容或 安装日志.txt 发我。'
-        Read-Host '按回车键退出'
+        Wait-IfInteractive
+        exit 1
+    }
+    & $VenvPy -c 'import PySide6, PIL' 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '[错误] 依赖安装后仍无法导入 PySide6 / Pillow，详情见 安装日志.txt：'
+        Show-LogTail -Path $InstallLog
+        Wait-IfInteractive
         exit 1
     }
     Write-Host '[完成] 依赖已安装。'
@@ -134,6 +160,6 @@ if ($code -ne 0) {
     Write-Host "[异常退出 退出码 $code] 最近错误："
     Show-LogTail -Path $LaunchLog
     Write-Host '把上方内容或 启动日志.txt 发我。'
-    Read-Host '按回车键退出'
+    Wait-IfInteractive
     exit $code
 }
