@@ -149,7 +149,7 @@
             <translation>Deleted {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="198" />
+            <location filename="dxvk_toolkit/ui/bridge/settings.py" line="203" />
             <source>已复制到剪贴板</source>
             <translation>Copied to the clipboard</translation>
         </message>
