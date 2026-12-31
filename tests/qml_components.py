@@ -196,7 +196,36 @@ def main() -> int:
     # block-buffered on CI, every result line printed so far is lost.
     wait = getattr(standalone_bridge, "wait_for_reference_loader", None)
     if callable(wait):
-        wait()
+        # The loader thread quits via a queued connection on the GUI thread;
+        # this script never runs the event loop, so it must pump events
+        # itself or the thread would never finish and Qt would abort on exit.
+        import time as _time
+
+        t0 = _time.monotonic()
+        while True:
+            thread = getattr(standalone_bridge, "_load_thread", None)
+            if thread is None:
+                print("  loader: thread cleared", flush=True)
+                break
+            running = thread.isRunning()
+            model_set = getattr(standalone_bridge, "_model", None) is not None
+            err = str(getattr(standalone_bridge, "_reference_error", ""))[:60]
+            print(
+                f"  loader: running={running} model_set={model_set} err={err!r}",
+                flush=True,
+            )
+            if not running:
+                break
+            if _time.monotonic() - t0 > 12:
+                print("  loader: still running after 12s - forcing quit",
+                      flush=True)
+                thread.quit()
+                thread.wait(3000)
+                print(f"  loader: after force-quit running={thread.isRunning()}",
+                      flush=True)
+                break
+            app.processEvents()
+            thread.wait(100)
     app.processEvents()
 
     if FAILURES:

@@ -16,6 +16,7 @@ import os
 import shutil
 import stat
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -205,16 +206,30 @@ class ConfiguratorBridge(QObject):
         mtimes[str(self._path)] = self._file_mtime
         self._set_setting("selection_mtimes", mtimes)
 
-    def wait_for_reference_loader(self, timeout_ms: int = 10000) -> None:
+    def wait_for_reference_loader(
+        self, timeout_ms: int = 10000, pump: Any = None
+    ) -> None:
         """Block until the asynchronous catalogue loader has finished.
 
         Used at shutdown: destroying a bridge while its worker thread is
         still running makes Qt abort the process.
+
+        ``ready`` reaches ``thread.quit()`` through a queued connection
+        targeted at the GUI thread. While the GUI event loop is not running
+        (component tests, or shutdown after ``exec()`` returned), that
+        connection is never delivered and the worker's event loop keeps
+        running forever. Passing ``pump`` (e.g. ``app.processEvents``) lets
+        the caller keep the queued signals flowing while waiting.
         """
         thread = self._load_thread
-        if thread is not None:
-            thread.wait(timeout_ms)
-            self._clear_load_thread()
+        if thread is None:
+            return
+        deadline = time.monotonic() + timeout_ms / 1000.0
+        while thread.isRunning() and time.monotonic() < deadline:
+            if pump is not None:
+                pump()
+            thread.wait(50)
+        self._clear_load_thread()
 
     # -- reference catalogue ----------------------------------------------
     @Slot(result=str)

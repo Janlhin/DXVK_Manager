@@ -1372,111 +1372,111 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
     <context>
         <name>Standalone</name>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="288" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="303" />
             <source>共 {} 个选项（{}）</source>
             <translation>{} options ({})</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="603" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="618" />
             <source>内置预设不能覆盖，请换一个名字</source>
             <translation>Built-in presets cannot be overwritten - please pick another name</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="188" />
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="452" />
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="477" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="189" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="467" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="492" />
             <source>写入失败：{}</source>
             <translation>Failed to write: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="499" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="514" />
             <source>导入 dxvk.conf</source>
             <translation>Import dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="468" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="483" />
             <source>导出 dxvk.conf</source>
             <translation>Export dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="395" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="410" />
             <source>已从 {} 导入 {} 个选项</source>
             <translation>Imported {} options from {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="606" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="621" />
             <source>已保存预设「{}」</source>
             <translation>Saved preset "{}"</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="458" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="473" />
             <source>已写入 {}</source>
             <translation>Written to {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="634" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="649" />
             <source>已切换到中文</source>
             <translation>Switched to Chinese</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="634" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="649" />
             <source>已切换到英文</source>
             <translation>Switched to English</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="655" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="670" />
             <source>已复制到剪贴板</source>
             <translation>Copied to the clipboard</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="489" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="504" />
             <source>已导出到 {}</source>
             <translation>Exported to {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="551" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="566" />
             <source>已还原：{}</source>
             <translation>Restored: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="435" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="450" />
             <source>当前配置文件尚未保存，确定放弃改动并退出吗？</source>
             <translation>This configuration file has unsaved changes. Discard them and quit?</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="379" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="394" />
             <source>文件已被外部修改，已改用磁盘上的最新内容</source>
             <translation>The file was modified outside this tool; loading the latest content from disk</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="434" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="449" />
             <source>有未保存的改动</source>
             <translation>Unsaved changes</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="292" />
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="349" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="307" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="364" />
             <source>未找到参考文件</source>
             <translation>reference file not found</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="445" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="460" />
             <source>没有打开的文件</source>
             <translation>No file is open</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="295" />
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="356" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="310" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="371" />
             <source>读取失败：{}</source>
             <translation>Failed to read: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="526" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="541" />
             <source>还没有载入参考文件</source>
             <translation>No reference file loaded yet</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="397" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="412" />
             <source>，另有 {} 个选项不在参考文件里（已忽略）</source>
             <translation>; another {} options are not in the reference file (ignored)</translation>
         </message>
