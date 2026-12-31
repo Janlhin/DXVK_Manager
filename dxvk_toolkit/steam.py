@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
+import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -273,6 +275,26 @@ def _read_manifest(path: Path) -> Game | None:
     if not appid or not installdir:
         return None
     library = path.parent.parent
+    common = library / "steamapps" / "common"
+    # installdir is untrusted manifest data: reject absolute paths (both
+    # Windows drive paths and POSIX roots), drive-relative forms and "..".
+    parts = [part for part in re.split(r"[\\/]", installdir) if part]
+    if (
+        not parts
+        or installdir.startswith(("/", "\\"))
+        or any(part in (".", "..") or ":" in part for part in parts)
+    ):
+        log.warning("skipping manifest with unsafe installdir: %s (%s)", path, installdir)
+        return None
+    try:
+        resolved_common = common.resolve()
+        resolved = (common / installdir).resolve()
+    except OSError:
+        log.warning("could not resolve manifest installdir: %s", path)
+        return None
+    if resolved == resolved_common or not resolved.is_relative_to(resolved_common):
+        log.warning("skipping manifest escaping the Steam common folder: %s", path)
+        return None
     try:
         state_flags = int(str(state.get("StateFlags") or "0"))
     except ValueError:
@@ -284,7 +306,7 @@ def _read_manifest(path: Path) -> Game | None:
     return Game(
         appid=appid,
         name=name or installdir,
-        install_dir=library / "steamapps" / "common" / installdir,
+        install_dir=resolved,
         library_dir=library,
         size_on_disk=size,
         state_flags=state_flags,
@@ -551,11 +573,18 @@ def _registry_subkey_values(hive: int, subkey_path: str) -> list[tuple[str, dict
                         value_index = 0
                         while True:
                             try:
-                                value_name, value, _kind = winreg.EnumValue(child, value_index)
+                                value_name, value, kind = winreg.EnumValue(child, value_index)
                             except OSError:
                                 break
                             value_index += 1
                             if isinstance(value, str):
+                                # REG_EXPAND_SZ carries %VAR% references that
+                                # must be expanded before use as a path.
+                                if kind == winreg.REG_EXPAND_SZ:
+                                    try:
+                                        value = winreg.ExpandEnvironmentStrings(value)
+                                    except OSError:
+                                        pass
                                 values[value_name] = value
                             elif isinstance(value, int):
                                 values[value_name] = str(value)
@@ -862,6 +891,7 @@ def scan_all_games(extra_libraries: Iterable[str] = ()) -> list[Game]:
 # fetched once per game and kept on disk.
 
 _NAMES: dict[str, str] | None = None
+_NAMES_LOCK = threading.Lock()
 
 
 def _names_file() -> Path:
@@ -871,23 +901,40 @@ def _names_file() -> Path:
 def load_names() -> dict[str, str]:
     """Cached appid -> localized name, loaded once."""
     global _NAMES
-    if _NAMES is None:
-        try:
-            raw = json.loads(_names_file().read_text(encoding="utf-8"))
-            _NAMES = {str(k): str(v) for k, v in raw.items()} if isinstance(raw, dict) else {}
-        except (OSError, ValueError):
-            _NAMES = {}
-    return _NAMES
+    with _NAMES_LOCK:
+        if _NAMES is None:
+            try:
+                raw = json.loads(_names_file().read_text(encoding="utf-8"))
+                _NAMES = {str(k): str(v) for k, v in raw.items()} if isinstance(raw, dict) else {}
+            except (OSError, ValueError):
+                _NAMES = {}
+        return _NAMES
 
 
 def save_names() -> None:
-    if _NAMES is None:
-        return
-    try:
-        _names_file().write_text(json.dumps(_NAMES, ensure_ascii=False, indent=1),
-                                 encoding="utf-8")
-    except OSError as exc:
-        log.debug("could not save localized names: %s", exc)
+    with _NAMES_LOCK:
+        if _NAMES is None:
+            return
+        try:
+            payload = json.dumps(_NAMES, ensure_ascii=False, indent=1)
+        except (TypeError, ValueError) as exc:
+            log.debug("could not serialise localized names: %s", exc)
+            return
+        target = _names_file()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(
+            f"{target.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+        )
+        try:
+            with tmp.open("w", encoding="utf-8") as fh:
+                fh.write(payload)
+            os.replace(tmp, target)
+        except (OSError, TypeError, ValueError) as exc:
+            log.debug("could not save localized names: %s", exc)
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
 
 
 def fetch_chinese_name(appid: str, timeout: float = 6.0) -> str:
@@ -903,5 +950,6 @@ def fetch_chinese_name(appid: str, timeout: float = 6.0) -> str:
         return ""
     entry = payload.get(str(appid)) if isinstance(payload, dict) else None
     if isinstance(entry, dict) and entry.get("success"):
-        return str((entry.get("data") or {}).get("name") or "")
+        data = entry.get("data")
+        return str(data.get("name") or "") if isinstance(data, dict) else ""
     return ""
