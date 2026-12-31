@@ -28,10 +28,10 @@ class SettingsService(BridgeService):
     def probe_local_proxy(self) -> str:
         """Look for a proxy on the usual local ports in the background.
 
-        Returns "" immediately so the GUI thread never blocks; a candidate is
-        reported through statusMessage and stored as ``proxy_candidate`` for
-        the user to confirm. The user's proxy settings are never overwritten
-        silently (§32.4).
+        Returns "" immediately so the GUI thread never blocks; the result is
+        reported through statusMessage only. The user confirms a found proxy
+        by entering the reported address into the 自定义 proxy field (the
+        settings are never overwritten silently, §32.4).
         """
         if not self._claim("proxy", "local"):
             return ""
@@ -59,7 +59,6 @@ class SettingsService(BridgeService):
             if cancel.is_set():
                 return
             if address:
-                settings.set("proxy_candidate", address, save=False)
                 self._status(
                     self.tr("找到本地代理 {}，请在设置中确认后使用").format(address), "ok"
                 )

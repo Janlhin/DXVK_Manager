@@ -79,20 +79,33 @@ class JobService:
 
     # -- submission -------------------------------------------------------
     def submit(self, pool: ThreadPoolExecutor, fn: Callable[[], Any]) -> Future[Any] | None:
-        """Run ``fn`` unless shutdown already started; track active tasks."""
+        """Run ``fn`` unless shutdown already started; track active tasks.
+
+        The active count is released through ``add_done_callback`` instead of
+        a wrapper around ``fn``: a queued future cancelled by
+        ``shutdown(cancel_futures=True)`` never runs its body, so a
+        body-scoped decrement would leak and make shutdown drain its whole
+        timeout. Done callbacks fire exactly once for every terminal state -
+        finished, raised or cancelled.
+        """
         with self._lock:
             if self.cancel.is_set():
                 return None
             self._active += 1
 
-        def guarded() -> Any:
-            try:
-                return fn()
-            finally:
-                with self._lock:
-                    self._active -= 1
+        def release(_future: Future[Any]) -> None:
+            with self._lock:
+                self._active -= 1
 
-        return pool.submit(guarded)
+        try:
+            future = pool.submit(fn)
+        except BaseException:
+            # The task never entered the pool, so no callback will fire.
+            with self._lock:
+                self._active -= 1
+            raise
+        future.add_done_callback(release)
+        return future
 
     # -- shutdown --------------------------------------------------------
     def shutdown(self, timeout: float = 5.0) -> None:
