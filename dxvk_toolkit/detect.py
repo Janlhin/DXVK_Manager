@@ -267,39 +267,99 @@ def _load_detect_cache() -> dict[str, dict[str, str]]:
         return _DETECT_CACHE
 
 
-def _folder_stamp(game_dir: str | os.PathLike[str]) -> str:
-    """Invalidation signal for a detection cache entry.
+def _cached_path(root: Path, raw: str) -> Path | None:
+    """Rebuild a cached relative/absolute path, or None when unusable."""
+
+    if not raw:
+        return None
+    candidate = Path(raw)
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    return candidate
+
+
+def _stamp_and_paths(
+    game_dir: str | os.PathLike[str], cached: dict[str, str] | None = None
+) -> tuple[str, dict[str, str]]:
+    """Invalidation signal for a detection cache entry, plus the paths used.
 
     The root's mtime alone is not enough: the DLLs live next to the
     executable, often in a subdirectory, and writing or removing them does
     not touch the root - the old stamp kept stale "Unknown/x32" detections
     alive forever. The directory the DLLs resolve to is folded in, so its
     changes invalidate the entry as well.
+
+    Directory walks are the expensive part. On a cache hit the main
+    executable's path and the DLL directory recorded in ``cached`` are
+    revalidated with a single stat each instead of re-scanning the whole
+    game tree; a full walk only happens when the cached path is gone or the
+    entry predates this scheme. Within a hit the root mtime (part of the
+    stamp) pins any DXVK installation in the root and the cached exe path
+    still resolving pins the DLL directory, so trusting the cached paths
+    keeps the stamp correct without the walk.
     """
 
     root = Path(game_dir)
     try:
         stat = root.stat()
     except OSError:
-        return "0"
-    # Keep float mtime (int seconds missed same-second replacements) and fold
-    # in the main executable so swapping only the exe invalidates the entry.
+        return "0", {}
+
+    def exe_meta(path: Path) -> str | None:
+        try:
+            exe_stat = path.stat()
+        except OSError:
+            return None
+        return f"{path.name}:{exe_stat.st_mtime!r}:{exe_stat.st_size}"
+
+    meta: dict[str, str] = {}
     parts = [f"{stat.st_mtime!r}:{stat.st_size}"]
-    exe = biggest_executable(root)
+    # Fold in the main executable so swapping only the exe invalidates the
+    # entry. Prefer the cached path (one stat over the whole-tree scan);
+    # fall back to the heuristic scan when it no longer resolves.
+    exe: Path | None = None
+    exe_raw = cached.get("exe", "") if cached else ""
+    cached_exe = _cached_path(root, exe_raw)
+    if cached_exe is not None and (found := exe_meta(cached_exe)) is not None:
+        exe, parts = cached_exe, parts + [found]
+    else:
+        exe = biggest_executable(root)
+        if exe is not None and (found := exe_meta(exe)) is not None:
+            parts.append(found)
     if exe is not None:
         try:
-            exe_stat = exe.stat()
-            parts.append(f"{exe.name}:{exe_stat.st_mtime!r}:{exe_stat.st_size}")
-        except OSError:
-            pass
-    dll_dir = resolve_dll_dir(root, KNOWN_DLLS)
-    if dll_dir != root:
+            meta["exe"] = exe.relative_to(root).as_posix()
+        except ValueError:
+            meta["exe"] = str(exe)
+
+    # Same for the directory the DLLs resolve to. Only trusted while the
+    # cached exe path still validates: its location is what picks the
+    # directory, and the root mtime in the stamp pins a root-level DXVK
+    # install that would otherwise override the choice.
+    dll_dir: Path | None = None
+    cached_dll = _cached_path(root, cached.get("dll_dir", "") if cached else "")
+    if exe is not None and exe_raw and cached_dll is not None and cached_dll.is_dir():
+        dll_dir = cached_dll
+    else:
+        dll_dir = resolve_dll_dir(root, KNOWN_DLLS)
+    if dll_dir is not None and dll_dir != root:
         try:
             dll_stat = dll_dir.stat()
             parts.append(f"{dll_stat.st_mtime!r}:{dll_stat.st_size}")
         except OSError:
             pass
-    return ":".join(parts)
+        meta["dll_dir"] = (
+            dll_dir.relative_to(root).as_posix()
+            if exe is not None and dll_dir.is_relative_to(root)
+            else str(dll_dir)
+        )
+    return ":".join(parts), meta
+
+
+def _folder_stamp(
+    game_dir: str | os.PathLike[str], cached: dict[str, str] | None = None
+) -> str:
+    return _stamp_and_paths(game_dir, cached)[0]
 
 
 def flush_detect_cache() -> None:
@@ -342,16 +402,28 @@ def describe_game(
 
     path = Path(game_dir)
     key = os.path.normcase(os.path.abspath(str(path)))
-    stamp = _folder_stamp(path)
     cache = _load_detect_cache()
     entry = cache.get(key)
-    if use_cache and isinstance(entry, dict) and entry.get("stamp") == stamp and entry.get("d3d"):
+    old_entry = entry if isinstance(entry, dict) and "exe" in entry else None
+    stamp, meta = _stamp_and_paths(path, old_entry)
+    if (
+        use_cache
+        and isinstance(entry, dict)
+        and entry.get("stamp") == stamp
+        and entry.get("d3d")
+    ):
+        if old_entry is None and meta:
+            # Legacy entry hit: the walk already happened for the stamp, so
+            # record the discovered paths in memory and let the next batch
+            # flush persist them - later hits then skip the walk entirely.
+            with _DETECT_LOCK:
+                entry.update(meta)
         return {"direct3d": str(entry.get("d3d") or ""), "arch": str(entry.get("arch") or "")}
 
     presence = scan_runtime_dlls(path)
     d3d = detect_direct3d(path, presence)
     arch = detect_arch(path)
-    entry = {"stamp": stamp, "d3d": d3d, "arch": arch,
+    entry = {"stamp": stamp, "d3d": d3d, "arch": arch, **meta,
              "shipped": ",".join(sorted(k for k, v in presence.items() if v))}
     with _DETECT_LOCK:
         cache[key] = entry
