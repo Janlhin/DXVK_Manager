@@ -50,23 +50,31 @@ Item {
     // hasFile() is a slot, not a notifying property: a plain binding to it
     // would stay false forever. The fileOpened signal is what drives the
     // preview pane's save button.
+    function syncUnsaved() {
+        // The window only exists in the real application shell; the
+        // component probe loads this file standalone, where referencing
+        // ``window`` would throw a ReferenceError and fail the gate.
+        if (typeof window !== "undefined")
+            window.unsavedChanges = bridge.isModified()
+    }
+
     Connections {
         target: bridge
         function onConfigReady(sourceName) {
             page.presetList = bridge.listPresets()
             page.applyDefaultPreview()
             previewPane.writeEnabled = bridge.hasFile()
-            window.unsavedChanges = bridge.isModified()
+            page.syncUnsaved()
         }
         function onFileOpened(path, name) {
             previewPane.writeEnabled = true
             page.importMessage = ""
-            window.unsavedChanges = bridge.isModified()
+            page.syncUnsaved()
         }
         function onPreviewChanged() {
             page.previewDirty = true
             page.refreshPreview()
-            window.unsavedChanges = bridge.isModified()
+            page.syncUnsaved()
         }
         function onModifiedChanged(modified) {
             window.unsavedChanges = modified

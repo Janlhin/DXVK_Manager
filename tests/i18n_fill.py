@@ -477,6 +477,8 @@ STANDALONE = {
     "有未保存的改动": "Unsaved changes",
     "当前配置文件尚未保存，确定放弃改动并退出吗？":
         "This configuration file has unsaved changes. Discard them and quit?",
+    "文件已被外部修改，已改用磁盘上的最新内容":
+        "The file was modified outside this tool; loading the latest content from disk",
 }
 
 GAME_LIST_MODEL = {

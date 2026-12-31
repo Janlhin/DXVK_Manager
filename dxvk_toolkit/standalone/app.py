@@ -120,14 +120,15 @@ def run(argv: list[str] | None = None) -> int:
             return 1
         return app.exec()
     finally:
-        _shutdown(engine, app)
+        _shutdown(engine, app, bridge)
         _engine = None
         if _current_translator is not None:
             app.removeTranslator(_current_translator)
             _current_translator = None
 
 
-def _shutdown(engine: QQmlApplicationEngine, app: QApplication) -> None:
+def _shutdown(engine: QQmlApplicationEngine, app: QApplication,
+              bridge: ConfiguratorBridge) -> None:
     """Close the window before the bridge goes away.
 
     Destroying the QML objects while the bridge is still alive keeps the
@@ -140,6 +141,9 @@ def _shutdown(engine: QQmlApplicationEngine, app: QApplication) -> None:
         root.deleteLater()
     app.processEvents()
     engine.clearComponentCache()
+    # The asynchronous reference loader may still be parsing; quitting while
+    # its QThread is alive makes Qt abort the process on the way out.
+    bridge.wait_for_reference_loader()
 
 
 __all__ = ["QML_DIR", "run"]

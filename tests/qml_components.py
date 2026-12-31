@@ -124,7 +124,9 @@ def main() -> int:
     context.setContextProperty("configModel", bridge.config)
 
     files = sorted(QML_DIR.rglob("*.qml"))
-    print(f"loading {len(files)} QML components off screen:")
+    # flush=True: on CI stdout is a pipe (block-buffered), and a hard crash
+    # would otherwise discard every printed result line.
+    print(f"loading {len(files)} QML components off screen:", flush=True)
     for path in files:
         problems.clear()
         source = path
@@ -151,7 +153,7 @@ def main() -> int:
             detail = problems[0].split("] ")[-1][:170] if problems else "no root object"
             FAILURES.append(f"{path.name}: {detail}")
         print(f"  [{'OK  ' if ok else 'FAIL'}] {path.name}"
-              f"{(' - ' + detail) if detail else ''}")
+              f"{(' - ' + detail) if detail else ''}", flush=True)
         engine.clearComponentCache()
         if cleanup is not None and cleanup.exists():
             cleanup.unlink()
@@ -171,7 +173,8 @@ def main() -> int:
     standalone_context.setContextProperty("configModel", standalone_bridge.config)
 
     standalone_files = sorted(STANDALONE_QML_DIR.rglob("*.qml"))
-    print(f"loading {len(standalone_files)} standalone QML components off screen:")
+    print(f"loading {len(standalone_files)} standalone QML components off screen:",
+          flush=True)
     for path in standalone_files:
         problems.clear()
         standalone_engine.load(QUrl.fromLocalFile(str(path)))
@@ -184,16 +187,26 @@ def main() -> int:
             detail = problems[0].split("] ")[-1][:170] if problems else "no root object"
             FAILURES.append(f"standalone/{path.name}: {detail}")
         print(f"  [{'OK  ' if ok else 'FAIL'}] {path.name}"
-              f"{(' - ' + detail) if detail else ''}")
+              f"{(' - ' + detail) if detail else ''}", flush=True)
         standalone_engine.clearComponentCache()
 
+    # The standalone page loads the reference catalogue on a QThread; if the
+    # process exits while that thread is still alive, Qt aborts hard
+    # ("QThread: Destroyed while thread is still running") and, with stdout
+    # block-buffered on CI, every result line printed so far is lost.
+    wait = getattr(standalone_bridge, "wait_for_reference_loader", None)
+    if callable(wait):
+        wait()
+    app.processEvents()
+
     if FAILURES:
-        print(f"\nresult: FAIL ({len(FAILURES)} problems)")
+        print(f"\nresult: FAIL ({len(FAILURES)} problems)", flush=True)
         for item in FAILURES:
-            print(f"  - {item}")
+            print(f"  - {item}", flush=True)
         return 2
 
-    print(f"\nresult: PASS ({len(files) + len(standalone_files)} components)")
+    print(f"\nresult: PASS ({len(files) + len(standalone_files)} components)",
+          flush=True)
     return 0
 
 
