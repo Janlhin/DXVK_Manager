@@ -22,3 +22,9 @@ ignore = ["E501"]  # 行宽由 line-length 管理，不在基线期强制
 
 [tool.ruff.lint.isort]
 known-first-party = ["dxvk_toolkit"]
+
+[tool.ruff.lint.per-file-ignores]
+# test_core 必须先覆盖 DXVK_MANAGER_HOME 再 import dxvk_toolkit：
+# paths.py 在 import 时执行 Settings()/Ledger() 单例并读取该环境变量，
+# 顺序不可调换，故豁免这三行 import 的 E402。
+"tests/test_core.py" = ["E402"]

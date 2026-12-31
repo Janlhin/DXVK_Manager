@@ -6,6 +6,7 @@ Or simply: python tests/test_core.py
 
 from __future__ import annotations
 
+import atexit
 import io
 import os
 import shutil
@@ -16,9 +17,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-# Keep every test away from the real user profile.
+# Keep every test away from the real user profile. setdefault keeps the
+# isolation directory conftest.py already installed when running under
+# pytest; a direct "python tests/test_core.py" run gets its own directory.
 _TMP_ROOT = Path(tempfile.mkdtemp(prefix="dxvk-toolkit-tests-"))
-os.environ["DXVK_MANAGER_HOME"] = str(_TMP_ROOT)
+os.environ.setdefault("DXVK_MANAGER_HOME", str(_TMP_ROOT))
+atexit.register(shutil.rmtree, _TMP_ROOT, ignore_errors=True)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -348,14 +352,19 @@ class InstallerTests(unittest.TestCase):
             folder.mkdir()
             for dll in ("d3d9.dll", "d3d11.dll", "dxgi.dll"):
                 make_dxvk_dll(folder / dll, f"DXVK {arch}")
-        # Point the cache at our fixture.
+        # Point the cache at our fixture, and remember the previous
+        # DXVK_MANAGER_HOME so tearDown can restore it exactly as it was.
+        self._old_home = os.environ.get("DXVK_MANAGER_HOME")
         os.environ["DXVK_MANAGER_HOME"] = str(base / "home")
         self._real_cache = sources.cache_dir
         sources.cache_dir = lambda kind="dxvk": self.cache  # type: ignore[assignment]
 
     def tearDown(self) -> None:
         sources.cache_dir = self._real_cache  # type: ignore[assignment]
-        os.environ["DXVK_MANAGER_HOME"] = str(_TMP_ROOT)
+        if self._old_home is None:
+            os.environ.pop("DXVK_MANAGER_HOME", None)
+        else:
+            os.environ["DXVK_MANAGER_HOME"] = self._old_home
         self.tmp.cleanup()
 
     def test_dll_plan(self) -> None:
@@ -562,7 +571,7 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse((bin_dir / "d3d11.dll.bkp").exists())
 
 
-def _release_tarball() -> Path:
+def _release_tarball(directory: Path) -> Path:
     """A tar.gz shaped like a real DXVK package: one folder, x32 + x64."""
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
@@ -572,7 +581,7 @@ def _release_tarball() -> Path:
                 info = tarfile.TarInfo(f"dxvk-3.1.1/{arch}/{name}")
                 info.size = len(data)
                 archive.addfile(info, io.BytesIO(data))
-    path = Path(tempfile.mkdtemp(prefix="dxvk-tarball-")) / "dxvk-3.1.1.tar.gz"
+    path = directory / "dxvk-3.1.1.tar.gz"
     path.write_bytes(buffer.getvalue())
     return path
 
@@ -634,20 +643,22 @@ class ReleasesCacheTests(unittest.TestCase):
         from dxvk_toolkit import net
 
         sources.cache_releases("dxvk", [self._release("v3.1.1")])
-        tarball = _release_tarball()
         original = net.http_download
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tarball = _release_tarball(Path(tmpdir))
+            size = tarball.stat().st_size
 
-        def fake_download(url: str, destination, **kwargs) -> int:
-            shutil.copyfile(tarball, destination)
-            return tarball.stat().st_size
+            def fake_download(url: str, destination, **kwargs) -> int:
+                shutil.copyfile(tarball, destination)
+                return tarball.stat().st_size
 
-        net.http_download = fake_download
-        try:
-            root = sources.download_release(self._release("v3.1.1"))
-        finally:
-            net.http_download = original
+            net.http_download = fake_download
+            try:
+                root = sources.download_release(self._release("v3.1.1"))
+            finally:
+                net.http_download = original
         self.assertTrue((root / "x64").is_dir())
-        self.assertEqual(self._cached()["v3.1.1"].size, tarball.stat().st_size)
+        self.assertEqual(self._cached()["v3.1.1"].size, size)
 
     def test_failed_download_leaves_no_version_folder(self) -> None:
         # A failed download used to leave an empty version directory behind;
