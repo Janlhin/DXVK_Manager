@@ -77,7 +77,12 @@ Item {
             page.syncUnsaved()
         }
         function onModifiedChanged(modified) {
-            window.unsavedChanges = modified
+            // `window` only exists inside the StandaloneMain shell; the
+            // component probe loads this page standalone, where the id is
+            // undefined and assigning it would throw.
+            if (typeof window !== "undefined") {
+                window.unsavedChanges = modified
+            }
         }
         function onPresetsChanged() {
             page.presetList = bridge.listPresets()

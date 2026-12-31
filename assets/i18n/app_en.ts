@@ -700,17 +700,17 @@ Download any DXVK version on the Versions page first (it bundles a reference fil
     <context>
         <name>ConfiguratorPage</name>
         <message>
-            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="243" />
+            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="248" />
             <source>「性能优先」「兼容优先」「纯净」为内置预设，不可覆盖。</source>
             <translation>"Performance", "Compatibility" and "Clean" are built-in presets and cannot be overwritten.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="242" />
+            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="247" />
             <source>把当前勾选的所有选项保存为自定义预设，之后可在任意配置文件上一键套用。</source>
             <translation>Saves every currently selected option as a custom preset that can be applied to any configuration file in one click.</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="186" />
+            <location filename="dxvk_toolkit/standalone/qml/ConfiguratorPage.qml" line="191" />
             <source>还没有可用的配置选项。
 请确认安装目录下有 assets/dxvk.conf，或在「参考文件」里指定一个 dxvk.conf。</source>
             <translation>No config options available yet.
@@ -1094,35 +1094,35 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
     <context>
         <name>GamesPage</name>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="345" />
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="610" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="348" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="613" />
             <source>Direct3D 未知</source>
             <translation>Direct3D unknown</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="430" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="433" />
             <source>名称</source>
             <translation>Name</translation>
         </message>
         <message>
             <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="40" />
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="420" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="423" />
             <source>已装 DXVK</source>
             <translation>DXVK installed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="436" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="439" />
             <source>平台</source>
             <translation>Platform</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="675" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="678" />
             <source>开始扫描</source>
             <translation>Start scan</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="403" />
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="641" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="406" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="644" />
             <source>打开目录</source>
             <translation>Open folder</translation>
         </message>
@@ -1142,12 +1142,12 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
             <translation>Not installed</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="448" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="451" />
             <source>架构</source>
             <translation>Arch</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="667" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="670" />
             <source>点「扫描」读取 Steam 库（含所有库文件夹），或「＋ 添加文件夹」指定任意游戏目录。</source>
             <translation>Press "Scan" to read the Steam library (including every library folder), or use "＋ Add folder" to pick any game directory.</translation>
         </message>
@@ -1162,19 +1162,19 @@ Make sure assets/dxvk.conf ships with the installation, or point to a dxvk.conf 
             <translation>Filters: %1</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="344" />
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="609" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="347" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="612" />
             <source>识别中…</source>
             <translation>Detecting…</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="411" />
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="629" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="414" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="632" />
             <source>详情</source>
             <translation>Details</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="660" />
+            <location filename="dxvk_toolkit/ui/qml/GamesPage.qml" line="663" />
             <source>还没有游戏</source>
             <translation>No games yet</translation>
         </message>
@@ -1393,111 +1393,111 @@ UI: PySide6 + QML (Qt Quick); the core logic is a pure Python standard-library i
     <context>
         <name>Standalone</name>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="303" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="287" />
             <source>共 {} 个选项（{}）</source>
             <translation>{} options ({})</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="618" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="602" />
             <source>内置预设不能覆盖，请换一个名字</source>
             <translation>Built-in presets cannot be overwritten - please pick another name</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="189" />
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="467" />
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="492" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="185" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="451" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="476" />
             <source>写入失败：{}</source>
             <translation>Failed to write: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="514" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="498" />
             <source>导入 dxvk.conf</source>
             <translation>Import dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="483" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="467" />
             <source>导出 dxvk.conf</source>
             <translation>Export dxvk.conf</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="410" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="394" />
             <source>已从 {} 导入 {} 个选项</source>
             <translation>Imported {} options from {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="621" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="605" />
             <source>已保存预设「{}」</source>
             <translation>Saved preset "{}"</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="473" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="457" />
             <source>已写入 {}</source>
             <translation>Written to {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="649" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="633" />
             <source>已切换到中文</source>
             <translation>Switched to Chinese</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="649" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="633" />
             <source>已切换到英文</source>
             <translation>Switched to English</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="670" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="654" />
             <source>已复制到剪贴板</source>
             <translation>Copied to the clipboard</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="504" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="488" />
             <source>已导出到 {}</source>
             <translation>Exported to {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="566" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="550" />
             <source>已还原：{}</source>
             <translation>Restored: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="450" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="434" />
             <source>当前配置文件尚未保存，确定放弃改动并退出吗？</source>
             <translation>This configuration file has unsaved changes. Discard them and quit?</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="394" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="378" />
             <source>文件已被外部修改，已改用磁盘上的最新内容</source>
             <translation>The file was modified outside this tool; loading the latest content from disk</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="449" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="433" />
             <source>有未保存的改动</source>
             <translation>Unsaved changes</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="307" />
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="364" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="291" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="348" />
             <source>未找到参考文件</source>
             <translation>reference file not found</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="460" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="444" />
             <source>没有打开的文件</source>
             <translation>No file is open</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="310" />
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="371" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="294" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="355" />
             <source>读取失败：{}</source>
             <translation>Failed to read: {}</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="541" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="525" />
             <source>还没有载入参考文件</source>
             <translation>No reference file loaded yet</translation>
         </message>
         <message>
-            <location filename="dxvk_toolkit/standalone/bridge.py" line="412" />
+            <location filename="dxvk_toolkit/standalone/bridge.py" line="396" />
             <source>，另有 {} 个选项不在参考文件里（已忽略）</source>
             <translation>; another {} options are not in the reference file (ignored)</translation>
         </message>

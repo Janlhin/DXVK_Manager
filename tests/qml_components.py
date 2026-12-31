@@ -214,40 +214,13 @@ def main() -> int:
             if engine is not None:
                 _release_engine(engine, app)
 
-    # The standalone page loads the reference catalogue on a QThread whose
-    # ``ready`` reaches ``thread.quit()`` through a queued connection on the
-    # GUI thread. This script never runs the event loop, so the queued events
-    # must be pumped by hand or the worker's loop never ends and Qt aborts
-    # the whole process on exit ("QThread: Destroyed while thread is still
-    # running") - which, with stdout block-buffered on CI, would also discard
-    # every result line printed so far.
-    import time as _time
-
-    t0 = _time.monotonic()
-    while True:
-        thread = getattr(standalone_bridge, "_load_thread", None)
-        if thread is None:
-            print("  loader: thread cleared", flush=True)
-            break
-        running = thread.isRunning()
-        model_set = getattr(standalone_bridge, "_model", None) is not None
-        err = str(getattr(standalone_bridge, "_reference_error", ""))[:60]
-        print(
-            f"  loader: running={running} model_set={model_set} err={err!r}",
-            flush=True,
-        )
-        if not running:
-            break
-        if _time.monotonic() - t0 > 12:
-            print("  loader: still running after 12s - forcing quit",
-                  flush=True)
-            thread.quit()
-            thread.wait(3000)
-            print(f"  loader: after force-quit running={thread.isRunning()}",
-                  flush=True)
-            break
-        app.processEvents()
-        thread.wait(100)
+    # The standalone page loads the reference catalogue on a plain Python
+    # thread that hands the result back through a queued signal. Join it
+    # (bounded) so the process never exits mid-parse: a lost result would
+    # otherwise look like an empty catalogue in whatever runs next.
+    wait = getattr(standalone_bridge, "wait_for_reference_loader", None)
+    if callable(wait):
+        wait()
 
     if FAILURES:
         print(f"\nresult: FAIL ({len(FAILURES)} problems)", flush=True)
