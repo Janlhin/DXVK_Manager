@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import time
+import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -145,8 +146,8 @@ def missing_dlls(game_dir: str | os.PathLike[str], required: Iterable[str]) -> l
 # Status
 # --------------------------------------------------------------------------
 
-# Folder state is expensive to read (directory listing plus a 2 MB signature
-# probe per DLL), and the UI asks for it on every repaint. Entries are keyed by
+# Folder state is expensive to read (directory listing plus a full-file DXVK
+# signature probe per DLL), and the UI asks for it on every repaint. Entries are keyed by
 # the folder modification time, which changes whenever files are added or
 # removed, so stale data is impossible in practice.
 _STATUS_CACHE: dict[str, tuple[tuple[float, float], int, GameStatus]] = {}
@@ -185,6 +186,30 @@ def _folder_stamp(
         except OSError:
             pass
     return (root_stamp, dll_stamp)
+
+
+def _is_dll_name(name: str) -> bool:
+    """True for a DLL name (including custom ones), false for dxvk.conf etc."""
+    return name.lower().endswith(".dll")
+
+
+def _backup_dll_names(directory: Path) -> list[str]:
+    """DLL names with a .bkp restore point in directory.
+
+    Config backups (``dxvk.conf.bkp`` written by :func:`write_conf`) are not
+    DLL restore points and must never be counted or restored as such.
+    """
+    try:
+        children = list(directory.iterdir())
+    except OSError:
+        return []
+    return sorted(
+        child.name[: -len(BACKUP_SUFFIX)]
+        for child in children
+        if child.is_file()
+        and child.name.lower().endswith(BACKUP_SUFFIX)
+        and _is_dll_name(child.name[: -len(BACKUP_SUFFIX)])
+    )
 
 
 def inspect(
@@ -236,14 +261,7 @@ def _inspect_uncached(game_dir: str | os.PathLike[str], probe: bool) -> GameStat
         recorded = ledger.get(root).get("dlls")
         if isinstance(recorded, list):
             status.dxvk_files = [str(name) for name in recorded]
-    try:
-        status.backup_files = sorted(
-            child.name[: -len(BACKUP_SUFFIX)]
-            for child in dll_dir.iterdir()
-            if child.is_file() and child.name.lower().endswith(BACKUP_SUFFIX)
-        )
-    except OSError:
-        status.backup_files = []
+    status.backup_files = _backup_dll_names(dll_dir)
     status.patched = bool(status.dxvk_files) or status.patched
     status.backuped = bool(status.backup_files) or status.backuped
     status.conf_present = (dll_dir / CONF_NAME).is_file()
@@ -264,12 +282,13 @@ def guess_arch_from_dxvk(dll_names: Iterable[str]) -> str:
 # --------------------------------------------------------------------------
 
 def _atomic_copy(source: Path, target: Path) -> None:
-    """Copy through a sibling temporary file, then swap it in.
+    """Copy through a unique sibling temporary file, then swap it in.
 
     A half-written file never appears under the real name, so an interrupted
-    copy cannot be mistaken for a valid backup on the next run.
+    copy cannot truncate the game's DLL or be mistaken for a valid backup on
+    the next run. The unique name avoids clobbering another in-flight copy.
     """
-    temporary = target.with_name(target.name + ".tmp")
+    temporary = target.with_name(f"{target.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
     try:
         shutil.copy2(source, temporary)
         os.replace(temporary, target)
@@ -308,19 +327,34 @@ def _restore_backup(directory: Path, dll: str) -> bool:
     return True
 
 
-def _rollback(directory: Path, copied: list[str]) -> None:
-    """Undo a partial install: drop the fresh copies, restore the originals.
+def _rollback(directory: Path, names: Iterable[str]) -> list[str]:
+    """Undo a partial install: restore every DLL touched in this round.
 
-    Called from every failure point of :func:`install`. Leaving a half-copied
-    set behind is worse than not installing at all: the game would mix DXVK
-    and system DLLs.
+    ``names`` is the union of DLLs backed up and/or written by :func:`install`.
+    Each backed-up DLL is restored with ``os.replace`` directly - never unlink
+    the target first, or a failed restore would destroy the only copy of the
+    game's original. Fresh DLLs without a backup are simply removed. Returns
+    the names whose restoration failed (their ``.bkp`` is deliberately kept).
     """
-    for name in copied:
+    failed: list[str] = []
+    for name in dict.fromkeys(names):
+        backup = directory / (name + BACKUP_SUFFIX)
+        target = directory / name
         try:
-            (directory / name).unlink(missing_ok=True)
-            _restore_backup(directory, name)
+            if backup.is_file():
+                os.replace(backup, target)
+            else:
+                target.unlink(missing_ok=True)
         except OSError as exc:
-            log.error("rollback could not restore %s: %s", name, exc)
+            log.error("rollback could not restore %s (backup kept at %s): %s", name, backup.name, exc)
+            failed.append(name)
+    return failed
+
+
+def _rollback_note(failed: list[str]) -> str:
+    if not failed:
+        return ""
+    return f"; rollback failed for {', '.join(failed)} (originals kept as .bkp)"
 
 
 def install(
@@ -387,22 +421,27 @@ def install(
                 if _backup(dll_dir, dll):
                     backed_up.append(dll)
             except OSError as exc:
-                _rollback(dll_dir, copied)
+                failed_rollback = _rollback(dll_dir, [*backed_up, *copied])
                 return InstallResult(
                     False,
-                    f"Could not back up {dll}: {exc} - the installation was rolled back",
+                    f"Could not back up {dll}: {exc} - the installation was rolled back"
+                    + _rollback_note(failed_rollback),
                     copied,
                     backed_up,
                     missing_source,
                 )
         try:
-            shutil.copy2(source, dll_dir / dll)
+            _atomic_copy(source, dll_dir / dll)
             copied.append(dll)
         except OSError as exc:
-            _rollback(dll_dir, copied)
+            # Include the DLL being copied even though it never reached
+            # ``copied``: its .bkp (if any) is in ``backed_up`` and its target
+            # must be restored rather than left truncated.
+            failed_rollback = _rollback(dll_dir, [*backed_up, *copied])
             return InstallResult(
                 False,
-                f"Could not copy {dll}: {exc} - the installation was rolled back",
+                f"Could not copy {dll}: {exc} - the installation was rolled back"
+                + _rollback_note(failed_rollback),
                 copied,
                 backed_up,
                 missing_source,
@@ -426,19 +465,18 @@ def install(
     for dll in copied:
         found = pe_machine(dll_dir / dll)
         if found in ("x32", "x64") and found != chosen_arch:
-            _rollback(dll_dir, copied)
+            failed_rollback = _rollback(dll_dir, [*backed_up, *copied])
             return InstallResult(
                 False,
                 f"Architecture mismatch: {dll} is {found} but the game needs "
                 f"{chosen_arch}; the installation was rolled back and the "
-                "original DLLs were restored",
+                "original DLLs were restored" + _rollback_note(failed_rollback),
                 copied, backed_up, missing_source,
             )
 
-    if dlls:
-        backups = True
-    else:
-        backups = bool(backed_up) or status.backuped
+    # Only real DLL .bkp files count as restore points, regardless of whether
+    # an explicit dlls list was passed.
+    backups = bool(backed_up) or bool(_backup_dll_names(dll_dir))
 
     ledger.record(
         root,
@@ -485,6 +523,9 @@ def restore(game_dir: str | os.PathLike[str], dlls: Iterable[str] | None = None)
     failed: list[str] = []
 
     for dll in wanted:
+        # Configuration backups (dxvk.conf.bkp) are never DLL restore points.
+        if not _is_dll_name(dll):
+            continue
         if not (dll_dir / (dll + BACKUP_SUFFIX)).is_file():
             continue
         try:
@@ -498,11 +539,7 @@ def restore(game_dir: str | os.PathLike[str], dlls: Iterable[str] | None = None)
         return RestoreResult(False, "No backups were found to restore", restored, failed)
 
     invalidate(root)
-    remaining_backups = any(
-        child.name.lower().endswith(BACKUP_SUFFIX)
-        for child in dll_dir.iterdir()
-        if child.is_file()
-    )
+    remaining_backups = bool(_backup_dll_names(dll_dir))
     ledger.record(
         root,
         patched=bool(inspect(root).dxvk_files),
