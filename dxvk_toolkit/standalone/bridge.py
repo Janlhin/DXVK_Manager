@@ -131,7 +131,15 @@ class _ReferenceLoader(QObject):
 
     @Slot()
     def run(self) -> None:
-        model, error = _parse_reference(self._source)
+        # A failed parse must still emit ``ready``, otherwise the thread's
+        # event loop would keep running forever and the UI would never learn
+        # that the catalogue is missing.
+        try:
+            model, error = _parse_reference(self._source)
+        except Exception as exc:  # noqa: BLE001 - any failure must reach the UI
+            model, error = build_model(
+                "", source=f"reference parse failed: {exc}"
+            ), str(exc)
         self.ready.emit(model, self._source.name if self._source else "", error)
 
 
@@ -168,6 +176,8 @@ class ConfiguratorBridge(QObject):
         self._values: dict[str, Any] = {}
         self._reference_error: str = ""
         self._saved_values: dict[str, Any] | None = None
+        self._dirty = False
+        self._file_mtime: float | None = None
         self._load_thread: QThread | None = None
 
     def _set_setting(self, key: str, value: Any) -> None:
@@ -186,6 +196,25 @@ class ConfiguratorBridge(QObject):
             saved = {}
         saved[str(self._path)] = dict(self.config.values)
         self._set_setting("selections", saved)
+        # The file's mtime is recorded next to the selections so that
+        # openFile() can tell an external modification from the edits this
+        # tool saved.
+        mtimes = settings.get("selection_mtimes")
+        if not isinstance(mtimes, dict):
+            mtimes = {}
+        mtimes[str(self._path)] = self._file_mtime
+        self._set_setting("selection_mtimes", mtimes)
+
+    def wait_for_reference_loader(self, timeout_ms: int = 10000) -> None:
+        """Block until the asynchronous catalogue loader has finished.
+
+        Used at shutdown: destroying a bridge while its worker thread is
+        still running makes Qt abort the process.
+        """
+        thread = self._load_thread
+        if thread is not None:
+            thread.wait(timeout_ms)
+            self._clear_load_thread()
 
     # -- reference catalogue ----------------------------------------------
     @Slot(result=str)
@@ -212,6 +241,13 @@ class ConfiguratorBridge(QObject):
         thread.started.connect(loader.run)
         loader.ready.connect(self._on_model_ready, Qt.QueuedConnection)
         loader.ready.connect(loader.deleteLater)
+        # ``run`` returning does not stop the thread: without an explicit
+        # quit() the worker's event loop keeps running forever, so the thread
+        # never finishes, _load_thread is never cleared and a second
+        # loadConfigAsync() would be silently ignored. ``ready`` is emitted
+        # from inside the worker thread and QThread.quit() is thread-safe,
+        # so this connection is what actually ends the thread.
+        loader.ready.connect(thread.quit)
         thread.finished.connect(thread.deleteLater)
         thread.finished.connect(self._clear_load_thread)
         self._load_thread = thread
@@ -319,12 +355,34 @@ class ConfiguratorBridge(QObject):
         except (OSError, ValidationError) as exc:
             self.statusMessage.emit(_tr("读取失败：{}").format(exc), "error")
             return ""
-        # Restore unsaved edits persisted for this exact path; without a
-        # saved entry the file on disk is authoritative.
+        # Restore unsaved edits persisted for this exact path - but only if
+        # the file has not changed outside this tool since they were made:
+        # re-applying stale edits would silently revert the external change
+        # and overwrite it again at the next save.
         saved = settings.get("selections")
-        if isinstance(saved, dict) and isinstance(saved.get(str(target)), dict):
-            values = dict(saved[str(target)])
+        key = str(target)
+        try:
+            disk_mtime: float | None = target.stat().st_mtime
+        except OSError:
+            disk_mtime = None
+        if isinstance(saved, dict) and isinstance(saved.get(key), dict):
+            mtimes = settings.get("selection_mtimes")
+            recorded = mtimes.get(key) if isinstance(mtimes, dict) else None
+            if (recorded is not None and disk_mtime is not None
+                    and recorded != disk_mtime):
+                saved.pop(key, None)
+                if isinstance(mtimes, dict):
+                    mtimes.pop(key, None)
+                    self._set_setting("selection_mtimes", mtimes)
+                self._set_setting("selections", saved)
+                self.statusMessage.emit(
+                    _tr("文件已被外部修改，已改用磁盘上的最新内容"), "warn",
+                )
+            else:
+                values = dict(saved[key])
         self._path = target
+        self._dirty = False
+        self._file_mtime = disk_mtime
         self._saved_values = dict(self.config.values)
         self._values = values
         self.config.apply_values(values)
@@ -357,8 +415,13 @@ class ConfiguratorBridge(QObject):
         the generated header/comment formatting, while still catching every
         option edit, preset application or clear.
         """
-        if self._path is None or self._saved_values is None:
-            return False
+        if self._saved_values is None:
+            # No file is open, so there is no baseline to compare against.
+            # Edits still count: without this the window would exit without
+            # warning and drop them. Saving is disabled while no file is
+            # open (the save button is hidden and saveFile() reports it),
+            # so the only way to keep the edits is "另存为"/export.
+            return self._dirty
         return self.config.values != self._saved_values
 
     @Slot(result=bool)
@@ -384,10 +447,13 @@ class ConfiguratorBridge(QObject):
         try:
             target = _safe_conf_path(str(self._path))
             _atomic_write(target, self.previewConfig(), backup=True)
+            self._file_mtime = target.stat().st_mtime
         except (OSError, ValidationError) as exc:
             self.statusMessage.emit(_tr("写入失败：{}").format(exc), "error")
             return ""
         self._saved_values = dict(self.config.values)
+        self._dirty = False
+        self._persist_values()
         self.modifiedChanged.emit(False)
         self.statusMessage.emit(_tr("已写入 {}").format(target), "ok")
         return str(target)
@@ -411,7 +477,13 @@ class ConfiguratorBridge(QObject):
             self.statusMessage.emit(_tr("写入失败：{}").format(exc), "error")
             return ""
         if self._path is not None and path == self._path:
+            try:
+                self._file_mtime = path.stat().st_mtime
+            except OSError:
+                self._file_mtime = None
             self._saved_values = dict(self.config.values)
+            self._dirty = False
+            self._persist_values()
             self.modifiedChanged.emit(False)
         self._set_setting("last_dir", str(path.parent))
         self.statusMessage.emit(_tr("已导出到 {}").format(path), "ok")
@@ -434,6 +506,8 @@ class ConfiguratorBridge(QObject):
     @Slot(str, bool, str)
     def setOption(self, key: str, enabled: bool, value: str) -> None:
         self.config.set_option(key, enabled, value)
+        if self._path is None:
+            self._dirty = True
         self._persist_values()
         self.modifiedChanged.emit(self.isModified())
 
@@ -469,6 +543,8 @@ class ConfiguratorBridge(QObject):
     @Slot(str)
     def resetOption(self, key: str) -> None:
         self.config.resetOption(key)
+        if self._path is None:
+            self._dirty = True
         self._persist_values()
         self.previewChanged.emit()
         self.modifiedChanged.emit(self.isModified())
@@ -478,6 +554,8 @@ class ConfiguratorBridge(QObject):
     def clearConfig(self) -> None:
         """Drop every selection."""
         self.config.apply_values({})
+        if self._path is None:
+            self._dirty = True
         self._persist_values()
         self.previewChanged.emit()
         self.modifiedChanged.emit(self.isModified())
@@ -509,6 +587,8 @@ class ConfiguratorBridge(QObject):
         # A preset may enable advanced-tier options that the current filter
         # hides; re-running the filter updates the list and section counts.
         self.config.apply_filter(*self.config.current_filter())
+        if self._path is None:
+            self._dirty = True
         self._persist_values()
         self.previewChanged.emit()
         self.modifiedChanged.emit(self.isModified())
