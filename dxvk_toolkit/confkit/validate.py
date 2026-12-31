@@ -36,12 +36,15 @@ def validate_conf_text(text: str) -> None:
     """
     if not isinstance(text, str):
         raise ValidationError(f"config text must be str, got {type(text).__name__}")
+    # DXVK reads lines separated by '\n' only, and a UTF-8 BOM belongs to the
+    # file encoding rather than to the first config line.
+    text = text.lstrip("\ufeff")
     size = len(text.encode("utf-8", "replace"))
     if size > MAX_CONF_BYTES:
         raise ValidationError(
             f"config text too large: {size} bytes exceeds limit of {MAX_CONF_BYTES}"
         )
-    for index, line in enumerate(text.splitlines(), start=1):
+    for index, line in enumerate(text.split("\n"), start=1):
         length = len(line)
         if length > MAX_LINE_LENGTH:
             raise ValidationError(
